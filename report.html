@@ -61,6 +61,9 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 .bar-track{height:22px;background:#eef2f7;border-radius:999px;overflow:hidden}
 .bar-fill{display:block;height:100%;min-width:2px;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .bar-count{font-size:12px;color:var(--muted);text-align:right}
+#yearStack .bar-row{grid-template-columns:80px 1fr 96px}
+#majorRank .bar-row{grid-template-columns:108px 1fr 110px}
+@media(max-width:560px){#yearStack .bar-row{grid-template-columns:66px 1fr 74px}#majorRank .bar-row{grid-template-columns:88px 1fr 84px}}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stat-box{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
 .stat-box .v{font-size:23px;font-weight:750;color:var(--brand)}
@@ -385,7 +388,7 @@ const INITIAL=[
 ];
 const PUBLIC_CONFIG={endpoint:"https://student-grade-manager-57470.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_zG898SYuMCbJYUp9qS28f9_3JCo26vBCEPvAN1T4MIrF3i8F4bf5dtk"};
 const TABLE='student_scores';
-const BUILD_ID="Dec 18 2026 16:03:55";
+const BUILD_ID="Dec 18 2026 16:07:38";
 let cloud=null,cloudReady=false,writing=0;
 let rows=INITIAL.map(r=>({...r}));
 let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';
@@ -497,9 +500,8 @@ function renderTrend(list){
    pass:n?sub.filter(r=>r.avg>=60).length*100/n:0,sc:subj.map(s=>m(s[1])),sub:sub};});
  const mx=Math.max(1,...g.flatMap(x=>x.sc));
  document.getElementById('trend').innerHTML=g.map(x=>{
-  const bars=x.sc.map((v,i)=>{const h=v?Math.max(3,v/mx*140):3,c=subj[i][2];
-   return '<div class=tg-bar style="height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,'+c+','+c+')">';
-    +'<i>'+v.toFixed(0)+'</i></div>';}).join('');
+  const bars=x.sc.map((v,i)=>{const h=v?Math.max(3,v/mx*118):3,c=subj[i][2];
+   return '<div class=tg-bar style="height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,'+c+','+c+')"><i>'+v.toFixed(0)+'</i></div>';}).join('');
   return '<div class=tg-col><div class=tg-cap>'+x.avg.toFixed(1)+'</div><div class=tg-group>'+bars+'</div>'+
    '<div class=tg-cap>'+x.y+'</div><div class=tg-sub>'+x.n+' 条 · 及格 '+x.pass.toFixed(0)+'%</div></div>';}).join('');
  const segs=[['<60','#fb7185'],['60-69','#fbbf24'],['70-79','#facc15'],['80-89','#34d399'],['90+','#60a5fa']];

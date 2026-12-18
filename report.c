@@ -108,6 +108,10 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(".bar-track{height:22px;background:#eef2f7;border-radius:999px;overflow:hidden}\n", fp);
     fputs(".bar-fill{display:block;height:100%;min-width:2px;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}\n", fp);
     fputs(".bar-count{font-size:12px;color:var(--muted);text-align:right}\n", fp);
+    fputs("#yearStack .bar-row{grid-template-columns:80px 1fr 96px}\n", fp);
+    fputs("#majorRank .bar-row{grid-template-columns:108px 1fr 110px}\n", fp);
+    fputs("@media(max-width:560px){#yearStack .bar-row{grid-template-columns:66px 1fr 74px}"
+          "#majorRank .bar-row{grid-template-columns:88px 1fr 84px}}\n", fp);
     fputs(".stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}\n", fp);
     fputs(".stat-box{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}\n", fp);
     fputs(".stat-box .v{font-size:23px;font-weight:750;color:var(--brand)}\n", fp);
@@ -437,9 +441,8 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("   pass:n?sub.filter(r=>r.avg>=60).length*100/n:0,sc:subj.map(s=>m(s[1])),sub:sub};});\n", fp);
     fputs(" const mx=Math.max(1,...g.flatMap(x=>x.sc));\n", fp);
     fputs(" document.getElementById('trend').innerHTML=g.map(x=>{\n", fp);
-    fputs("  const bars=x.sc.map((v,i)=>{const h=v?Math.max(3,v/mx*140):3,c=subj[i][2];\n", fp);
-    fputs("   return '<div class=tg-bar style=\"height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,'+c+','+c+')\">';\n", fp);
-    fputs("    +'<i>'+v.toFixed(0)+'</i></div>';}).join('');\n", fp);
+    fputs("  const bars=x.sc.map((v,i)=>{const h=v?Math.max(3,v/mx*118):3,c=subj[i][2];\n", fp);
+    fputs("   return '<div class=tg-bar style=\"height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,'+c+','+c+')\"><i>'+v.toFixed(0)+'</i></div>';}).join('');\n", fp);
     fputs("  return '<div class=tg-col><div class=tg-cap>'+x.avg.toFixed(1)+'</div><div class=tg-group>'+bars+'</div>'+\n", fp);
     fputs("   '<div class=tg-cap>'+x.y+'</div><div class=tg-sub>'+x.n+' 条 · 及格 '+x.pass.toFixed(0)+'%</div></div>';}).join('');\n", fp);
     fputs(" const segs=[['<60','#fb7185'],['60-69','#fbbf24'],['70-79','#facc15'],['80-89','#34d399'],['90+','#60a5fa']];\n", fp);
