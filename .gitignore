@@ -1,0 +1,18 @@
+# 编译产物
+*.exe
+*.o
+*.obj
+*.out
+*.a
+*.lib
+
+# report.html 是展示成品，默认保留上传；若不想上传，取消下一行注释
+# report.html
+
+# VS Code 临时缓存（保留 tasks.json / launch.json）
+.vscode/*.log
+
+# 系统文件
+Thumbs.db
+.DS_Store
+desktop.ini

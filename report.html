@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学生成绩管理 · 三学年档案</title>
+<style>
+:root{--bg:#f5f7ff;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--brand2:#7c3aed}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(1200px 400px at 10% -10%,#e0e7ff,transparent),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC',sans-serif;line-height:1.55}
+.hero{background:linear-gradient(135deg,#4338ca,#7c3aed 55%,#2563eb);color:#fff;padding:32px 20px 46px;text-align:center;position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);right:-60px;top:-120px}
+.hero h1{margin:0;font-size:29px;letter-spacing:2px;position:relative}
+.wrap{max-width:1220px;margin:-24px auto 0;padding:0 24px 34px;position:relative}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--card);border-radius:14px;padding:18px 16px;text-align:center;box-shadow:0 8px 24px rgba(30,41,59,.07);border-top:4px solid var(--brand)}
+.card:nth-child(2){border-top-color:#0ea5e9}.card:nth-child(3){border-top-color:#f59e0b}.card:nth-child(4){border-top-color:#10b981}
+.card-label{font-size:13px;color:var(--muted)}.card-value{font-size:30px;font-weight:750;color:var(--brand)}
+.panel{background:var(--card);border:1px solid rgba(226,232,240,.9);border-radius:14px;padding:20px 22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,41,59,.06)}
+.panel h2{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:9px}
+.panel h2:before{content:'';width:5px;height:19px;border-radius:4px;background:linear-gradient(180deg,#4f46e5,#7c3aed)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:6;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);padding:10px 0 14px;margin:-6px 0 8px}
+.group{display:flex;gap:7px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:4px 8px}
+input,select,button{font:inherit;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #c7d2fe;border-color:var(--brand)}
+#q{flex:1;min-width:190px}button{cursor:pointer;font-weight:600;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,70,229,.18)}
+.primary{background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border-color:transparent}
+.ghost{background:#f1f5f9}.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.mini{padding:4px 9px;font-size:12px;border-radius:7px;margin-right:5px}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 10px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.panel-head h2{margin:0;cursor:pointer}
+.toggle{padding:6px 12px;font-size:13px;white-space:nowrap;border-color:#c7d2fe;color:var(--brand)}
+.sortlab{font-size:12px;color:var(--muted);white-space:nowrap}
+.sync{font-size:12px;font-weight:600;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:4px 10px;margin-left:auto;white-space:nowrap}
+.sync.err{color:#b91c1c;background:#fef2f2;border-color:#fecaca}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.table-wrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.table-wrap.expanded{max-height:none;overflow:visible}
+.table-foot{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pager button{padding:5px 10px;font-size:12px;border-radius:8px}
+.pager button.cur{background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border-color:transparent}
+.pager button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.pager .page-info{color:var(--muted);margin-right:4px;white-space:nowrap}
+th{background:#eef2ff;color:#3730a3;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;z-index:3;border-bottom:1px solid #dbe3ff;box-shadow:0 1px 0 #dbe3ff}
+th:first-child{border-radius:9px 0 0 0}th:last-child{border-radius:0 9px 0 0}
+th:hover{background:#dbeafe}th,td{padding:10px 11px}
+tbody tr:nth-child(even) td{background:#fafbff}tbody tr:hover td{background:#eef2ff}
+td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;padding:30px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+.year-tag{display:inline-block;padding:2px 8px;border-radius:6px;background:#ede9fe;color:#5b21b6;font-size:12px}
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar-row{display:grid;grid-template-columns:64px 1fr 104px;gap:12px;align-items:center}
+.bar-label{font-size:13px;color:var(--muted);text-align:right;font-weight:600}
+.bar-track{height:22px;background:#eef2f7;border-radius:999px;overflow:hidden}
+.bar-fill{display:block;height:100%;min-width:2px;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar-count{font-size:12px;color:var(--muted);text-align:right}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal-card{background:#fff;border-radius:16px;padding:24px 26px;width:min(720px,92vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(15,23,42,.28)}
+.modal-card h2{margin:0 0 18px;font-size:20px}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.form-grid label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.form-actions{display:flex;justify-content:flex-end;gap:10px}
+.detail-line{padding:7px 0;border-bottom:1px dashed var(--line)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}table{font-size:12px}.sync{margin-left:0}.bar-row{grid-template-columns:52px 1fr 82px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:48px 1fr 70px}.time-group{flex-wrap:wrap}.time-group input[type=date]{flex:1;min-width:125px}}
+</style>
+</head>
+<body>
+<header class="hero"><h1>学生成绩管理</h1></header>
+<main class="wrap">
+<section class="cards">
+<div class="card"><div class="card-label">当前记录</div><div class="card-value" id="statN">0</div></div>
+<div class="card"><div class="card-label">平均分</div><div class="card-value" id="statAvg">0</div></div>
+<div class="card"><div class="card-label">最高总分</div><div class="card-value" id="statMax">0</div></div>
+<div class="card"><div class="card-label">及格率</div><div class="card-value" id="statPass">0</div></div>
+</section>
+<section class="panel"><div class="panel-head"><h2 id="tableTitle" title="点击展开或收起列表">学生成绩档案</h2><button id="btnToggle" class="ghost toggle">展开全部 ↓</button></div>
+<div class="toolbar">
+<input id="q" placeholder="搜索学号 / 姓名 / 专业 / 班级 / 学年 / 日期">
+<div class="group"><select id="year"><option value="all">全部学年</option><option value="2023-2024">2023-2024</option><option value="2024-2025">2024-2025</option><option value="2025-2026">2025-2026</option></select></div>
+<div class="group"><select id="band"><option value="all">全部分数段</option><option value="lt60">&lt;60</option><option value="b60">60-69</option><option value="b70">70-79</option><option value="b80">80-89</option><option value="b90">90+</option></select></div>
+<div class="group"><span class="sortlab">排序</span><select id="sortKey"><option value="total">总分</option><option value="id">学号</option><option value="math">数学</option><option value="c_lang">C语言</option><option value="english">英语</option><option value="avg">均分</option><option value="school_year">学年</option><option value="date">日期</option><option value="name">姓名</option><option value="major">专业</option><option value="classno">班级</option><option value="gender">性别</option></select><select id="sortDir"><option value="desc">降序</option><option value="asc">升序</option></select></div>
+<div class="group time-group"><select id="period"><option value="all">全部时间</option><option value="month">本月</option><option value="m1">近1个月</option><option value="m3">近3个月</option><option value="custom">自定义</option></select><span id="dateRange" hidden style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="dateFrom"><span>至</span><input type="date" id="dateTo"></span></div>
+<button id="btnAdd" class="primary">+ 新增</button>
+<button id="btnExport" class="ghost">导出 CSV</button>
+<button id="btnRefresh" class="ghost">刷新云端</button>
+<span id="syncState" class="sync">连接云端…</span>
+</div>
+<div class="hint" id="cntHint"></div>
+<div class="hint">默认只显示前 12 条，展开后每页 20 条可翻页 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>
+<div id="tableWrap" class="table-wrap"><table><thead><tr>
+<th data-key="id">学号</th><th data-key="name">姓名</th><th data-key="school_year">学年</th>
+<th data-key="major">专业</th><th data-key="classno">班级</th><th data-key="gender">性别</th>
+<th data-key="math">数学</th><th data-key="c_lang">C语言</th><th data-key="english">英语</th>
+<th data-key="total">总分</th><th data-key="avg">均分</th><th data-key="date">日期</th><th>操作</th>
+</tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="table-foot"><button id="btnMore" class="ghost toggle" hidden>展开全部 ↓</button><div id="pager" class="pager" hidden></div></div>
+</section>
+<section class="panel"><h2>分数段人员分布</h2><div class="bars" id="bars"></div></section>
+</main>
+<div class="modal" id="formModal" hidden><div class="modal-card"><h2 id="formTitle">新增学生</h2><div class="form-grid">
+<label>学号<input id="f_id" maxlength="15"></label>
+<label>姓名<input id="f_name" maxlength="31"></label>
+<label>学年<select id="f_year"><option>2023-2024</option><option>2024-2025</option><option>2025-2026</option></select></label>
+<label>性别<input id="f_gender" maxlength="7" value="男"></label>
+<label>年龄<input id="f_age" type="number" value="20"></label>
+<label>专业<input id="f_major" maxlength="31"></label>
+<label>班级<input id="f_classno" maxlength="15"></label>
+<label>记录日期<input id="f_date" type="date"></label>
+<label>数学<input id="f_math" type="number" value="0"></label>
+<label>C语言<input id="f_c" type="number" value="0"></label>
+<label>英语<input id="f_eng" type="number" value="0"></label>
+</div><div class="form-actions"><button id="btnCancel" class="ghost">取消</button><button id="btnSave" class="primary">保存</button></div></div></div>
+<div class="modal" id="detailModal" hidden><div class="modal-card"><h2>学生详情</h2>
+<div id="detailBody"></div><div class="form-actions"><button id="btnClose" class="ghost">关闭</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+const INITIAL=[
+{"id":"20230036-26","name":"郭静","gender":"女","age":20,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":100.0,"c_lang":91.0,"english":93.0,"total":284.0,"avg":94.7,"date":"2026-06-21"},
+{"id":"20230014-26","name":"朱超","gender":"女","age":23,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":95.0,"c_lang":95.0,"english":92.0,"total":282.0,"avg":94.0,"date":"2026-06-14"},
+{"id":"20230043-26","name":"王刚","gender":"男","age":22,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":82.0,"c_lang":99.0,"english":100.0,"total":281.0,"avg":93.7,"date":"2026-06-07"},
+{"id":"20230060-26","name":"罗平","gender":"女","age":24,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":95.0,"c_lang":82.0,"english":100.0,"total":277.0,"avg":92.3,"date":"2026-06-21"},
+{"id":"20230009-26","name":"周文博","gender":"男","age":23,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":100.0,"c_lang":82.0,"english":94.0,"total":276.0,"avg":92.0,"date":"2026-06-21"},
+{"id":"20230038-26","name":"林浩然","gender":"女","age":22,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":89.0,"c_lang":86.0,"english":100.0,"total":275.0,"avg":91.7,"date":"2026-06-14"},
+{"id":"20230016-26","name":"郭静","gender":"女","age":20,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":83.0,"c_lang":90.0,"english":100.0,"total":273.0,"avg":91.0,"date":"2026-06-07"},
+{"id":"20230036-25","name":"郭静","gender":"女","age":19,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":97.0,"c_lang":88.0,"english":88.0,"total":273.0,"avg":91.0,"date":"2025-06-20"},
+{"id":"20230014-25","name":"朱超","gender":"女","age":22,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":91.0,"c_lang":92.0,"english":87.0,"total":270.0,"avg":90.0,"date":"2025-06-13"},
+{"id":"20230033-26","name":"马杰","gender":"男","age":22,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":96.0,"c_lang":73.0,"english":100.0,"total":269.0,"avg":89.7,"date":"2026-06-21"},
+{"id":"20230043-25","name":"王刚","gender":"男","age":21,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":78.0,"c_lang":96.0,"english":95.0,"total":269.0,"avg":89.7,"date":"2025-06-06"},
+{"id":"20230055-26","name":"胡雨欣","gender":"男","age":24,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":100.0,"c_lang":69.0,"english":100.0,"total":269.0,"avg":89.7,"date":"2026-06-07"},
+{"id":"20230060-25","name":"罗平","gender":"女","age":23,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":91.0,"c_lang":79.0,"english":98.0,"total":268.0,"avg":89.3,"date":"2025-06-20"},
+{"id":"20230011-26","name":"徐明","gender":"男","age":20,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":90.0,"c_lang":77.0,"english":100.0,"total":267.0,"avg":89.0,"date":"2026-06-14"},
+{"id":"20230009-25","name":"周文博","gender":"男","age":22,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":98.0,"c_lang":79.0,"english":89.0,"total":266.0,"avg":88.7,"date":"2025-06-20"},
+{"id":"20230038-25","name":"林浩然","gender":"女","age":21,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":85.0,"c_lang":83.0,"english":97.0,"total":265.0,"avg":88.3,"date":"2025-06-13"},
+{"id":"20230055-25","name":"胡雨欣","gender":"男","age":23,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":98.0,"c_lang":66.0,"english":100.0,"total":264.0,"avg":88.0,"date":"2025-06-06"},
+{"id":"20230016-25","name":"郭静","gender":"女","age":19,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":79.0,"c_lang":87.0,"english":96.0,"total":262.0,"avg":87.3,"date":"2025-06-06"},
+{"id":"20230006-26","name":"杨桂英","gender":"女","age":20,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":97.0,"c_lang":64.0,"english":100.0,"total":261.0,"avg":87.0,"date":"2026-06-21"},
+{"id":"20230033-25","name":"马杰","gender":"男","age":21,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":92.0,"c_lang":70.0,"english":99.0,"total":261.0,"avg":87.0,"date":"2025-06-20"},
+{"id":"20230036-24","name":"郭静","gender":"女","age":18,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":93.0,"c_lang":85.0,"english":83.0,"total":261.0,"avg":87.0,"date":"2024-06-19"},
+{"id":"20230028-26","name":"黄芳","gender":"女","age":22,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":100.0,"c_lang":60.0,"english":100.0,"total":260.0,"avg":86.7,"date":"2026-06-07"},
+{"id":"20230025-26","name":"陈涛","gender":"男","age":24,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":98.0,"c_lang":93.0,"english":68.0,"total":259.0,"avg":86.3,"date":"2026-06-07"},
+{"id":"20230011-25","name":"徐明","gender":"男","age":19,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":86.0,"c_lang":74.0,"english":98.0,"total":258.0,"avg":86.0,"date":"2025-06-13"},
+{"id":"20230014-24","name":"朱超","gender":"女","age":21,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":87.0,"c_lang":89.0,"english":82.0,"total":258.0,"avg":86.0,"date":"2024-06-12"},
+{"id":"20230054-26","name":"朱超","gender":"女","age":23,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":85.0,"c_lang":97.0,"english":76.0,"total":258.0,"avg":86.0,"date":"2026-06-21"},
+{"id":"20230043-24","name":"王刚","gender":"男","age":20,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":74.0,"c_lang":93.0,"english":90.0,"total":257.0,"avg":85.7,"date":"2024-06-05"},
+{"id":"20230003-26","name":"王刚","gender":"男","age":22,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":92.0,"c_lang":97.0,"english":67.0,"total":256.0,"avg":85.3,"date":"2026-06-21"},
+{"id":"20230028-25","name":"黄芳","gender":"女","age":21,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":99.0,"c_lang":57.0,"english":100.0,"total":256.0,"avg":85.3,"date":"2025-06-06"},
+{"id":"20230060-24","name":"罗平","gender":"女","age":22,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":87.0,"c_lang":76.0,"english":93.0,"total":256.0,"avg":85.3,"date":"2024-06-19"},
+{"id":"20230006-25","name":"杨桂英","gender":"女","age":19,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":93.0,"c_lang":61.0,"english":100.0,"total":254.0,"avg":84.7,"date":"2025-06-20"},
+{"id":"20230009-24","name":"周文博","gender":"男","age":21,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":94.0,"c_lang":76.0,"english":84.0,"total":254.0,"avg":84.7,"date":"2024-06-19"},
+{"id":"20230032-26","name":"孙思远","gender":"女","age":21,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":79.0,"c_lang":100.0,"english":75.0,"total":254.0,"avg":84.7,"date":"2026-06-14"},
+{"id":"20230049-26","name":"周文博","gender":"男","age":23,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":92.0,"c_lang":84.0,"english":78.0,"total":254.0,"avg":84.7,"date":"2026-06-07"},
+{"id":"20230038-24","name":"林浩然","gender":"女","age":20,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":81.0,"c_lang":80.0,"english":92.0,"total":253.0,"avg":84.3,"date":"2024-06-12"},
+{"id":"20230055-24","name":"胡雨欣","gender":"男","age":22,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":94.0,"c_lang":63.0,"english":95.0,"total":252.0,"avg":84.0,"date":"2024-06-05"},
+{"id":"20230027-26","name":"赵强","gender":"男","age":21,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":86.0,"c_lang":88.0,"english":77.0,"total":251.0,"avg":83.7,"date":"2026-06-21"},
+{"id":"20230016-24","name":"郭静","gender":"女","age":18,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":75.0,"c_lang":84.0,"english":91.0,"total":250.0,"avg":83.3,"date":"2024-06-05"},
+{"id":"20230044-26","name":"刘娜","gender":"女","age":23,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":99.0,"c_lang":71.0,"english":80.0,"total":250.0,"avg":83.3,"date":"2026-06-14"},
+{"id":"20230056-26","name":"郭静","gender":"女","age":20,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":73.0,"c_lang":92.0,"english":85.0,"total":250.0,"avg":83.3,"date":"2026-06-14"},
+{"id":"20230033-24","name":"马杰","gender":"男","age":20,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":88.0,"c_lang":67.0,"english":94.0,"total":249.0,"avg":83.0,"date":"2024-06-19"},
+{"id":"20230005-26","name":"陈涛","gender":"男","age":24,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":80.0,"c_lang":92.0,"english":76.0,"total":248.0,"avg":82.7,"date":"2026-06-14"},
+{"id":"20230022-26","name":"李丽","gender":"女","age":21,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":93.0,"c_lang":75.0,"english":79.0,"total":247.0,"avg":82.3,"date":"2026-06-07"},
+{"id":"20230025-25","name":"陈涛","gender":"男","age":23,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":94.0,"c_lang":90.0,"english":63.0,"total":247.0,"avg":82.3,"date":"2025-06-06"},
+{"id":"20230034-26","name":"朱超","gender":"女","age":23,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":67.0,"c_lang":96.0,"english":84.0,"total":247.0,"avg":82.3,"date":"2026-06-07"},
+{"id":"20230011-24","name":"徐明","gender":"男","age":18,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":82.0,"c_lang":71.0,"english":93.0,"total":246.0,"avg":82.0,"date":"2024-06-12"},
+{"id":"20230051-26","name":"徐明","gender":"男","age":20,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":80.0,"c_lang":79.0,"english":87.0,"total":246.0,"avg":82.0,"date":"2026-06-21"},
+{"id":"20230054-25","name":"朱超","gender":"女","age":22,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":81.0,"c_lang":94.0,"english":71.0,"total":246.0,"avg":82.0,"date":"2025-06-20"},
+{"id":"20230028-24","name":"黄芳","gender":"女","age":20,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":95.0,"c_lang":54.0,"english":96.0,"total":245.0,"avg":81.7,"date":"2024-06-05"},
+{"id":"20230003-25","name":"王刚","gender":"男","age":21,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":88.0,"c_lang":94.0,"english":62.0,"total":244.0,"avg":81.3,"date":"2025-06-20"},
+{"id":"20230012-26","name":"孙思远","gender":"女","age":21,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":61.0,"c_lang":100.0,"english":83.0,"total":244.0,"avg":81.3,"date":"2026-06-21"},
+{"id":"20230017-26","name":"何霞","gender":"男","age":21,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":100.0,"c_lang":62.0,"english":81.0,"total":243.0,"avg":81.0,"date":"2026-06-14"},
+{"id":"20230029-26","name":"周文博","gender":"男","age":23,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":74.0,"c_lang":83.0,"english":86.0,"total":243.0,"avg":81.0,"date":"2026-06-14"},
+{"id":"20230032-25","name":"孙思远","gender":"女","age":20,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":75.0,"c_lang":98.0,"english":70.0,"total":243.0,"avg":81.0,"date":"2025-06-13"},
+{"id":"20230006-24","name":"杨桂英","gender":"女","age":18,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":89.0,"c_lang":58.0,"english":95.0,"total":242.0,"avg":80.7,"date":"2024-06-19"},
+{"id":"20230046-26","name":"杨桂英","gender":"女","age":20,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":87.0,"c_lang":66.0,"english":89.0,"total":242.0,"avg":80.7,"date":"2026-06-07"},
+{"id":"20230049-25","name":"周文博","gender":"男","age":22,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":88.0,"c_lang":81.0,"english":73.0,"total":242.0,"avg":80.7,"date":"2025-06-06"},
+{"id":"20230058-26","name":"林浩然","gender":"女","age":22,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":61.0,"c_lang":87.0,"english":94.0,"total":242.0,"avg":80.7,"date":"2026-06-07"},
+{"id":"20230007-26","name":"赵强","gender":"男","age":21,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":68.0,"c_lang":87.0,"english":85.0,"total":240.0,"avg":80.0,"date":"2026-06-07"},
+{"id":"20230024-26","name":"刘娜","gender":"女","age":23,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":81.0,"c_lang":70.0,"english":88.0,"total":239.0,"avg":79.7,"date":"2026-06-21"},
+{"id":"20230027-25","name":"赵强","gender":"男","age":20,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":82.0,"c_lang":85.0,"english":72.0,"total":239.0,"avg":79.7,"date":"2025-06-20"},
+{"id":"20230041-26","name":"张伟","gender":"男","age":20,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":94.0,"c_lang":53.0,"english":91.0,"total":238.0,"avg":79.3,"date":"2026-06-14"},
+{"id":"20230044-25","name":"刘娜","gender":"女","age":22,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":95.0,"c_lang":68.0,"english":75.0,"total":238.0,"avg":79.3,"date":"2025-06-13"},
+{"id":"20230053-26","name":"马杰","gender":"男","age":22,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":68.0,"c_lang":74.0,"english":96.0,"total":238.0,"avg":79.3,"date":"2026-06-14"},
+{"id":"20230056-25","name":"郭静","gender":"女","age":19,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":69.0,"c_lang":89.0,"english":80.0,"total":238.0,"avg":79.3,"date":"2025-06-13"},
+{"id":"20230002-26","name":"李丽","gender":"女","age":21,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":75.0,"c_lang":74.0,"english":87.0,"total":236.0,"avg":78.7,"date":"2026-06-14"},
+{"id":"20230005-25","name":"陈涛","gender":"男","age":23,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":76.0,"c_lang":89.0,"english":71.0,"total":236.0,"avg":78.7,"date":"2025-06-13"},
+{"id":"20230019-26","name":"高磊","gender":"男","age":23,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":88.0,"c_lang":57.0,"english":90.0,"total":235.0,"avg":78.3,"date":"2026-06-07"},
+{"id":"20230022-25","name":"李丽","gender":"女","age":20,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":89.0,"c_lang":72.0,"english":74.0,"total":235.0,"avg":78.3,"date":"2025-06-06"},
+{"id":"20230025-24","name":"陈涛","gender":"男","age":22,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":90.0,"c_lang":87.0,"english":58.0,"total":235.0,"avg":78.3,"date":"2024-06-05"},
+{"id":"20230031-26","name":"徐明","gender":"男","age":20,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":62.0,"c_lang":78.0,"english":95.0,"total":235.0,"avg":78.3,"date":"2026-06-07"},
+{"id":"20230034-25","name":"朱超","gender":"女","age":22,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":63.0,"c_lang":93.0,"english":79.0,"total":235.0,"avg":78.3,"date":"2025-06-06"},
+{"id":"20230048-26","name":"黄芳","gender":"女","age":22,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":75.0,"c_lang":61.0,"english":98.0,"total":234.0,"avg":78.0,"date":"2026-06-21"},
+{"id":"20230051-25","name":"徐明","gender":"男","age":19,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":76.0,"c_lang":76.0,"english":82.0,"total":234.0,"avg":78.0,"date":"2025-06-20"},
+{"id":"20230054-24","name":"朱超","gender":"女","age":21,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":77.0,"c_lang":91.0,"english":66.0,"total":234.0,"avg":78.0,"date":"2024-06-19"},
+{"id":"20230003-24","name":"王刚","gender":"男","age":20,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":84.0,"c_lang":91.0,"english":57.0,"total":232.0,"avg":77.3,"date":"2024-06-19"},
+{"id":"20230012-25","name":"孙思远","gender":"女","age":20,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":57.0,"c_lang":97.0,"english":78.0,"total":232.0,"avg":77.3,"date":"2025-06-20"},
+{"id":"20230017-25","name":"何霞","gender":"男","age":20,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":96.0,"c_lang":59.0,"english":76.0,"total":231.0,"avg":77.0,"date":"2025-06-13"},
+{"id":"20230026-26","name":"杨桂英","gender":"女","age":20,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":69.0,"c_lang":65.0,"english":97.0,"total":231.0,"avg":77.0,"date":"2026-06-14"},
+{"id":"20230029-25","name":"周文博","gender":"男","age":22,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":70.0,"c_lang":80.0,"english":81.0,"total":231.0,"avg":77.0,"date":"2025-06-13"},
+{"id":"20230032-24","name":"孙思远","gender":"女","age":19,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":71.0,"c_lang":95.0,"english":65.0,"total":231.0,"avg":77.0,"date":"2024-06-12"},
+{"id":"20230046-25","name":"杨桂英","gender":"女","age":19,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":83.0,"c_lang":63.0,"english":84.0,"total":230.0,"avg":76.7,"date":"2025-06-06"},
+{"id":"20230049-24","name":"周文博","gender":"男","age":21,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":84.0,"c_lang":78.0,"english":68.0,"total":230.0,"avg":76.7,"date":"2024-06-05"},
+{"id":"20230058-25","name":"林浩然","gender":"女","age":21,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":57.0,"c_lang":84.0,"english":89.0,"total":230.0,"avg":76.7,"date":"2025-06-06"},
+{"id":"20230004-26","name":"刘娜","gender":"女","age":23,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":63.0,"c_lang":69.0,"english":96.0,"total":228.0,"avg":76.0,"date":"2026-06-07"},
+{"id":"20230007-25","name":"赵强","gender":"男","age":20,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":64.0,"c_lang":84.0,"english":80.0,"total":228.0,"avg":76.0,"date":"2025-06-06"},
+{"id":"20230021-26","name":"张伟","gender":"男","age":20,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":76.0,"c_lang":52.0,"english":99.0,"total":227.0,"avg":75.7,"date":"2026-06-21"},
+{"id":"20230024-25","name":"刘娜","gender":"女","age":22,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":77.0,"c_lang":67.0,"english":83.0,"total":227.0,"avg":75.7,"date":"2025-06-20"},
+{"id":"20230027-24","name":"赵强","gender":"男","age":19,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":78.0,"c_lang":82.0,"english":67.0,"total":227.0,"avg":75.7,"date":"2024-06-19"},
+{"id":"20230041-25","name":"张伟","gender":"男","age":19,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":90.0,"c_lang":50.0,"english":86.0,"total":226.0,"avg":75.3,"date":"2025-06-13"},
+{"id":"20230044-24","name":"刘娜","gender":"女","age":21,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":91.0,"c_lang":65.0,"english":70.0,"total":226.0,"avg":75.3,"date":"2024-06-12"},
+{"id":"20230053-25","name":"马杰","gender":"男","age":21,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":64.0,"c_lang":71.0,"english":91.0,"total":226.0,"avg":75.3,"date":"2025-06-13"},
+{"id":"20230056-24","name":"郭静","gender":"女","age":18,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":65.0,"c_lang":86.0,"english":75.0,"total":226.0,"avg":75.3,"date":"2024-06-12"},
+{"id":"20230002-25","name":"李丽","gender":"女","age":20,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":71.0,"c_lang":71.0,"english":82.0,"total":224.0,"avg":74.7,"date":"2025-06-13"},
+{"id":"20230005-24","name":"陈涛","gender":"男","age":22,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":72.0,"c_lang":86.0,"english":66.0,"total":224.0,"avg":74.7,"date":"2024-06-12"},
+{"id":"20230045-26","name":"陈涛","gender":"男","age":24,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":70.0,"c_lang":94.0,"english":60.0,"total":224.0,"avg":74.7,"date":"2026-06-21"},
+{"id":"20230019-25","name":"高磊","gender":"男","age":22,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":84.0,"c_lang":54.0,"english":85.0,"total":223.0,"avg":74.3,"date":"2025-06-06"},
+{"id":"20230022-24","name":"李丽","gender":"女","age":19,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":85.0,"c_lang":69.0,"english":69.0,"total":223.0,"avg":74.3,"date":"2024-06-05"},
+{"id":"20230031-25","name":"徐明","gender":"男","age":19,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":58.0,"c_lang":75.0,"english":90.0,"total":223.0,"avg":74.3,"date":"2025-06-06"},
+{"id":"20230034-24","name":"朱超","gender":"女","age":21,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":59.0,"c_lang":90.0,"english":74.0,"total":223.0,"avg":74.3,"date":"2024-06-05"},
+{"id":"20230048-25","name":"黄芳","gender":"女","age":21,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":71.0,"c_lang":58.0,"english":93.0,"total":222.0,"avg":74.0,"date":"2025-06-20"},
+{"id":"20230051-24","name":"徐明","gender":"男","age":18,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":72.0,"c_lang":73.0,"english":77.0,"total":222.0,"avg":74.0,"date":"2024-06-19"},
+{"id":"20230023-26","name":"王刚","gender":"男","age":22,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":64.0,"c_lang":98.0,"english":59.0,"total":221.0,"avg":73.7,"date":"2026-06-14"},
+{"id":"20230012-24","name":"孙思远","gender":"女","age":19,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":53.0,"c_lang":94.0,"english":73.0,"total":220.0,"avg":73.3,"date":"2024-06-19"},
+{"id":"20230040-26","name":"罗平","gender":"女","age":24,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":77.0,"c_lang":81.0,"english":62.0,"total":220.0,"avg":73.3,"date":"2026-06-07"},
+{"id":"20230017-24","name":"何霞","gender":"男","age":19,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":92.0,"c_lang":56.0,"english":71.0,"total":219.0,"avg":73.0,"date":"2024-06-12"},
+{"id":"20230026-25","name":"杨桂英","gender":"女","age":19,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":65.0,"c_lang":62.0,"english":92.0,"total":219.0,"avg":73.0,"date":"2025-06-13"},
+{"id":"20230029-24","name":"周文博","gender":"男","age":21,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":66.0,"c_lang":77.0,"english":76.0,"total":219.0,"avg":73.0,"date":"2024-06-12"},
+{"id":"20230057-26","name":"何霞","gender":"男","age":21,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":90.0,"c_lang":64.0,"english":65.0,"total":219.0,"avg":73.0,"date":"2026-06-21"},
+{"id":"20230046-24","name":"杨桂英","gender":"女","age":18,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":79.0,"c_lang":60.0,"english":79.0,"total":218.0,"avg":72.7,"date":"2024-06-05"},
+{"id":"20230058-24","name":"林浩然","gender":"女","age":20,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":53.0,"c_lang":81.0,"english":84.0,"total":218.0,"avg":72.7,"date":"2024-06-05"},
+{"id":"20230018-26","name":"林浩然","gender":"女","age":22,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":71.0,"c_lang":85.0,"english":61.0,"total":217.0,"avg":72.3,"date":"2026-06-21"},
+{"id":"20230004-25","name":"刘娜","gender":"女","age":22,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":59.0,"c_lang":66.0,"english":91.0,"total":216.0,"avg":72.0,"date":"2025-06-06"},
+{"id":"20230007-24","name":"赵强","gender":"男","age":19,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":60.0,"c_lang":81.0,"english":75.0,"total":216.0,"avg":72.0,"date":"2024-06-05"},
+{"id":"20230035-26","name":"胡雨欣","gender":"男","age":24,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":84.0,"c_lang":68.0,"english":64.0,"total":216.0,"avg":72.0,"date":"2026-06-14"},
+{"id":"20230047-26","name":"赵强","gender":"男","age":21,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":58.0,"c_lang":89.0,"english":69.0,"total":216.0,"avg":72.0,"date":"2026-06-14"},
+{"id":"20230021-25","name":"张伟","gender":"男","age":19,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":72.0,"c_lang":49.0,"english":94.0,"total":215.0,"avg":71.7,"date":"2025-06-20"},
+{"id":"20230024-24","name":"刘娜","gender":"女","age":21,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":73.0,"c_lang":64.0,"english":78.0,"total":215.0,"avg":71.7,"date":"2024-06-19"},
+{"id":"20230052-26","name":"孙思远","gender":"女","age":21,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":97.0,"c_lang":51.0,"english":67.0,"total":215.0,"avg":71.7,"date":"2026-06-07"},
+{"id":"20230041-24","name":"张伟","gender":"男","age":18,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":86.0,"c_lang":47.0,"english":81.0,"total":214.0,"avg":71.3,"date":"2024-06-12"},
+{"id":"20230053-24","name":"马杰","gender":"男","age":20,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":60.0,"c_lang":68.0,"english":86.0,"total":214.0,"avg":71.3,"date":"2024-06-12"},
+{"id":"20230013-26","name":"马杰","gender":"男","age":22,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":78.0,"c_lang":72.0,"english":63.0,"total":213.0,"avg":71.0,"date":"2026-06-07"},
+{"id":"20230002-24","name":"李丽","gender":"女","age":19,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":67.0,"c_lang":68.0,"english":77.0,"total":212.0,"avg":70.7,"date":"2024-06-12"},
+{"id":"20230030-26","name":"吴敏","gender":"女","age":24,"major":"网络工程","classno":"网工2302","school_year":"2025-2026","math":91.0,"c_lang":55.0,"english":66.0,"total":212.0,"avg":70.7,"date":"2026-06-21"},
+{"id":"20230042-26","name":"李丽","gender":"女","age":21,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":65.0,"c_lang":76.0,"english":71.0,"total":212.0,"avg":70.7,"date":"2026-06-21"},
+{"id":"20230045-25","name":"陈涛","gender":"男","age":23,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":66.0,"c_lang":91.0,"english":55.0,"total":212.0,"avg":70.7,"date":"2025-06-20"},
+{"id":"20230019-24","name":"高磊","gender":"男","age":21,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":80.0,"c_lang":51.0,"english":80.0,"total":211.0,"avg":70.3,"date":"2024-06-05"},
+{"id":"20230031-24","name":"徐明","gender":"男","age":18,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":54.0,"c_lang":72.0,"english":85.0,"total":211.0,"avg":70.3,"date":"2024-06-05"},
+{"id":"20230059-26","name":"高磊","gender":"男","age":23,"major":"电子信息工程","classno":"电信2301","school_year":"2025-2026","math":78.0,"c_lang":59.0,"english":74.0,"total":211.0,"avg":70.3,"date":"2026-06-14"},
+{"id":"20230048-24","name":"黄芳","gender":"女","age":20,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":67.0,"c_lang":55.0,"english":88.0,"total":210.0,"avg":70.0,"date":"2024-06-19"},
+{"id":"20230008-26","name":"黄芳","gender":"女","age":22,"major":"计算机科学与技术","classno":"计科2302","school_year":"2025-2026","math":85.0,"c_lang":59.0,"english":65.0,"total":209.0,"avg":69.7,"date":"2026-06-14"},
+{"id":"20230020-26","name":"罗平","gender":"女","age":24,"major":"人工智能","classno":"智能2301","school_year":"2025-2026","math":59.0,"c_lang":80.0,"english":70.0,"total":209.0,"avg":69.7,"date":"2026-06-14"},
+{"id":"20230023-25","name":"王刚","gender":"男","age":21,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":60.0,"c_lang":95.0,"english":54.0,"total":209.0,"avg":69.7,"date":"2025-06-13"},
+{"id":"20230037-26","name":"何霞","gender":"男","age":21,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2025-2026","math":72.0,"c_lang":63.0,"english":73.0,"total":208.0,"avg":69.3,"date":"2026-06-07"},
+{"id":"20230040-25","name":"罗平","gender":"女","age":23,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":73.0,"c_lang":78.0,"english":57.0,"total":208.0,"avg":69.3,"date":"2025-06-06"},
+{"id":"20230026-24","name":"杨桂英","gender":"女","age":18,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":61.0,"c_lang":59.0,"english":87.0,"total":207.0,"avg":69.0,"date":"2024-06-12"},
+{"id":"20230057-25","name":"何霞","gender":"男","age":20,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":86.0,"c_lang":61.0,"english":60.0,"total":207.0,"avg":69.0,"date":"2025-06-20"},
+{"id":"20230015-26","name":"胡雨欣","gender":"男","age":24,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":66.0,"c_lang":67.0,"english":72.0,"total":205.0,"avg":68.3,"date":"2026-06-21"},
+{"id":"20230018-25","name":"林浩然","gender":"女","age":21,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":67.0,"c_lang":82.0,"english":56.0,"total":205.0,"avg":68.3,"date":"2025-06-20"},
+{"id":"20230004-24","name":"刘娜","gender":"女","age":21,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":55.0,"c_lang":63.0,"english":86.0,"total":204.0,"avg":68.0,"date":"2024-06-05"},
+{"id":"20230035-25","name":"胡雨欣","gender":"男","age":23,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":80.0,"c_lang":65.0,"english":59.0,"total":204.0,"avg":68.0,"date":"2025-06-13"},
+{"id":"20230047-25","name":"赵强","gender":"男","age":20,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":54.0,"c_lang":86.0,"english":64.0,"total":204.0,"avg":68.0,"date":"2025-06-13"},
+{"id":"20230021-24","name":"张伟","gender":"男","age":18,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":68.0,"c_lang":46.0,"english":89.0,"total":203.0,"avg":67.7,"date":"2024-06-19"},
+{"id":"20230052-25","name":"孙思远","gender":"女","age":20,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":93.0,"c_lang":48.0,"english":62.0,"total":203.0,"avg":67.7,"date":"2025-06-06"},
+{"id":"20230010-26","name":"吴敏","gender":"女","age":24,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":73.0,"c_lang":54.0,"english":74.0,"total":201.0,"avg":67.0,"date":"2026-06-07"},
+{"id":"20230013-25","name":"马杰","gender":"男","age":21,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":74.0,"c_lang":69.0,"english":58.0,"total":201.0,"avg":67.0,"date":"2025-06-06"},
+{"id":"20230030-25","name":"吴敏","gender":"女","age":23,"major":"网络工程","classno":"网工2302","school_year":"2024-2025","math":87.0,"c_lang":52.0,"english":61.0,"total":200.0,"avg":66.7,"date":"2025-06-20"},
+{"id":"20230039-26","name":"高磊","gender":"男","age":23,"major":"自动化","classno":"自动化2301","school_year":"2025-2026","math":60.0,"c_lang":58.0,"english":82.0,"total":200.0,"avg":66.7,"date":"2026-06-21"},
+{"id":"20230042-25","name":"李丽","gender":"女","age":20,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":61.0,"c_lang":73.0,"english":66.0,"total":200.0,"avg":66.7,"date":"2025-06-20"},
+{"id":"20230045-24","name":"陈涛","gender":"男","age":22,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":62.0,"c_lang":88.0,"english":50.0,"total":200.0,"avg":66.7,"date":"2024-06-19"},
+{"id":"20230059-25","name":"高磊","gender":"男","age":22,"major":"电子信息工程","classno":"电信2301","school_year":"2024-2025","math":74.0,"c_lang":56.0,"english":69.0,"total":199.0,"avg":66.3,"date":"2025-06-13"},
+{"id":"20230008-25","name":"黄芳","gender":"女","age":21,"major":"计算机科学与技术","classno":"计科2302","school_year":"2024-2025","math":81.0,"c_lang":56.0,"english":60.0,"total":197.0,"avg":65.7,"date":"2025-06-13"},
+{"id":"20230020-25","name":"罗平","gender":"女","age":23,"major":"人工智能","classno":"智能2301","school_year":"2024-2025","math":55.0,"c_lang":77.0,"english":65.0,"total":197.0,"avg":65.7,"date":"2025-06-13"},
+{"id":"20230023-24","name":"王刚","gender":"男","age":20,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":56.0,"c_lang":92.0,"english":49.0,"total":197.0,"avg":65.7,"date":"2024-06-12"},
+{"id":"20230037-25","name":"何霞","gender":"男","age":20,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2024-2025","math":68.0,"c_lang":60.0,"english":68.0,"total":196.0,"avg":65.3,"date":"2025-06-06"},
+{"id":"20230040-24","name":"罗平","gender":"女","age":22,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":69.0,"c_lang":75.0,"english":52.0,"total":196.0,"avg":65.3,"date":"2024-06-05"},
+{"id":"20230057-24","name":"何霞","gender":"男","age":19,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":82.0,"c_lang":58.0,"english":55.0,"total":195.0,"avg":65.0,"date":"2024-06-19"},
+{"id":"20230015-25","name":"胡雨欣","gender":"男","age":23,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":62.0,"c_lang":64.0,"english":67.0,"total":193.0,"avg":64.3,"date":"2025-06-20"},
+{"id":"20230018-24","name":"林浩然","gender":"女","age":20,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":63.0,"c_lang":79.0,"english":51.0,"total":193.0,"avg":64.3,"date":"2024-06-19"},
+{"id":"20230035-24","name":"胡雨欣","gender":"男","age":22,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":76.0,"c_lang":62.0,"english":54.0,"total":192.0,"avg":64.0,"date":"2024-06-12"},
+{"id":"20230047-24","name":"赵强","gender":"男","age":19,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":50.0,"c_lang":83.0,"english":59.0,"total":192.0,"avg":64.0,"date":"2024-06-12"},
+{"id":"20230052-24","name":"孙思远","gender":"女","age":19,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":89.0,"c_lang":45.0,"english":57.0,"total":191.0,"avg":63.7,"date":"2024-06-05"},
+{"id":"20230010-25","name":"吴敏","gender":"女","age":23,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":69.0,"c_lang":51.0,"english":69.0,"total":189.0,"avg":63.0,"date":"2025-06-06"},
+{"id":"20230013-24","name":"马杰","gender":"男","age":20,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":70.0,"c_lang":66.0,"english":53.0,"total":189.0,"avg":63.0,"date":"2024-06-05"},
+{"id":"20230030-24","name":"吴敏","gender":"女","age":22,"major":"网络工程","classno":"网工2302","school_year":"2023-2024","math":83.0,"c_lang":49.0,"english":56.0,"total":188.0,"avg":62.7,"date":"2024-06-19"},
+{"id":"20230039-25","name":"高磊","gender":"男","age":22,"major":"自动化","classno":"自动化2301","school_year":"2024-2025","math":56.0,"c_lang":55.0,"english":77.0,"total":188.0,"avg":62.7,"date":"2025-06-20"},
+{"id":"20230042-24","name":"李丽","gender":"女","age":19,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":57.0,"c_lang":70.0,"english":61.0,"total":188.0,"avg":62.7,"date":"2024-06-19"},
+{"id":"20230059-24","name":"高磊","gender":"男","age":21,"major":"电子信息工程","classno":"电信2301","school_year":"2023-2024","math":70.0,"c_lang":53.0,"english":64.0,"total":187.0,"avg":62.3,"date":"2024-06-12"},
+{"id":"20230008-24","name":"黄芳","gender":"女","age":20,"major":"计算机科学与技术","classno":"计科2302","school_year":"2023-2024","math":77.0,"c_lang":53.0,"english":55.0,"total":185.0,"avg":61.7,"date":"2024-06-12"},
+{"id":"20230020-24","name":"罗平","gender":"女","age":22,"major":"人工智能","classno":"智能2301","school_year":"2023-2024","math":51.0,"c_lang":74.0,"english":60.0,"total":185.0,"avg":61.7,"date":"2024-06-12"},
+{"id":"20230037-24","name":"何霞","gender":"男","age":19,"major":"数据科学与大数据技术","classno":"数据2301","school_year":"2023-2024","math":64.0,"c_lang":57.0,"english":63.0,"total":184.0,"avg":61.3,"date":"2024-06-05"},
+{"id":"20230015-24","name":"胡雨欣","gender":"男","age":22,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":58.0,"c_lang":61.0,"english":62.0,"total":181.0,"avg":60.3,"date":"2024-06-19"},
+{"id":"20230010-24","name":"吴敏","gender":"女","age":22,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":65.0,"c_lang":48.0,"english":64.0,"total":177.0,"avg":59.0,"date":"2024-06-05"},
+{"id":"20230050-26","name":"吴敏","gender":"女","age":24,"major":"软件工程","classno":"软工2302","school_year":"2025-2026","math":63.0,"c_lang":56.0,"english":58.0,"total":177.0,"avg":59.0,"date":"2026-06-14"},
+{"id":"20230039-24","name":"高磊","gender":"男","age":21,"major":"自动化","classno":"自动化2301","school_year":"2023-2024","math":52.0,"c_lang":52.0,"english":72.0,"total":176.0,"avg":58.7,"date":"2024-06-19"},
+{"id":"20230001-26","name":"张伟","gender":"男","age":20,"major":"计算机科学与技术","classno":"计科2301","school_year":"2025-2026","math":58.0,"c_lang":51.0,"english":58.0,"total":167.0,"avg":55.7,"date":"2026-06-07"},
+{"id":"20230050-25","name":"吴敏","gender":"女","age":23,"major":"软件工程","classno":"软工2302","school_year":"2024-2025","math":59.0,"c_lang":53.0,"english":53.0,"total":165.0,"avg":55.0,"date":"2025-06-13"},
+{"id":"20230001-25","name":"张伟","gender":"男","age":19,"major":"计算机科学与技术","classno":"计科2301","school_year":"2024-2025","math":54.0,"c_lang":48.0,"english":53.0,"total":155.0,"avg":51.7,"date":"2025-06-06"},
+{"id":"20230050-24","name":"吴敏","gender":"女","age":22,"major":"软件工程","classno":"软工2302","school_year":"2023-2024","math":55.0,"c_lang":50.0,"english":48.0,"total":153.0,"avg":51.0,"date":"2024-06-12"},
+{"id":"20230001-24","name":"张伟","gender":"男","age":18,"major":"计算机科学与技术","classno":"计科2301","school_year":"2023-2024","math":50.0,"c_lang":45.0,"english":48.0,"total":143.0,"avg":47.7,"date":"2024-06-05"}
+];
+const PUBLIC_CONFIG={endpoint:"https://student-grade-manager-57470.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_zG898SYuMCbJYUp9qS28f9_3JCo26vBCEPvAN1T4MIrF3i8F4bf5dtk"};
+const TABLE='student_scores';
+let cloud=null,cloudReady=false,writing=0;
+let rows=INITIAL.map(r=>({...r}));
+let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';
+let expanded=false,page=1,PREVIEW=12,PAGE_SIZE=20;
+function setSync(msg,err){const el=document.getElementById('syncState');el.textContent=msg;el.className=err?'sync err':'sync';}
+function shortErr(e){const m=(e&&(e.message||e.hint||e.error_description))||String(e||'未知错误');return m.length>80?m.slice(0,80)+'…':m;}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function todayISO(){return iso(new Date());}
+function calc(r){r.total=+(r.math+r.c_lang+r.english).toFixed(1);r.avg=+(r.total/3).toFixed(1);return r;}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function key(s){return encodeURIComponent(String(s)).replace(/'/g,'%27');}
+function applyPeriod(p){const t=new Date();let from='',to='';
+ document.getElementById('dateRange').hidden=(p!=='custom');
+ if(p==='month'){from=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-01';to=todayISO();}
+ else if(p==='m1'){const d=new Date(t);d.setMonth(d.getMonth()-1);from=iso(d);to=todayISO();}
+ else if(p==='m3'){const d=new Date(t);d.setMonth(d.getMonth()-3);from=iso(d);to=todayISO();}
+ dateFrom=from;dateTo=to;document.getElementById('dateFrom').value=from;document.getElementById('dateTo').value=to;
+ document.getElementById('period').value=p;onFilter();}
+function filtered(){const q=query.trim().toLowerCase();
+ let out=rows.filter(r=>{const d=r.date||'';
+  if(year!=='all'&&r.school_year!==year)return false;
+  if(dateFrom&&(!d||d<dateFrom))return false;if(dateTo&&(!d||d>dateTo))return false;
+  const hay=(r.id+' '+r.name+' '+r.gender+' '+r.major+' '+r.classno+' '+(r.school_year||'')+' '+d).toLowerCase();
+  if(q&&hay.indexOf(q)<0)return false;if(band==='all')return true;const a=r.avg;
+  if(band==='lt60')return a<60;if(band==='b60')return a>=60&&a<70;if(band==='b70')return a>=70&&a<80;
+  if(band==='b80')return a>=80&&a<90;if(band==='b90')return a>=90;return true;});
+ out.sort((x,y)=>{const a=x[sortKey],b=y[sortKey];
+  if(typeof a==='string')return sortDir*a.localeCompare(b,'zh');return sortDir*(a-b);});return out;}
+function pill(a){const c=a<60?'bad':a<70?'warn':'ok';return '<span class=badge '+c+'>'+(a<60?'待提高':a<70?'及格':'良好')+'</span>';}
+function onFilter(){page=1;render();}
+function toggleRows(v){expanded=typeof v==='boolean'?v:!expanded;if(expanded)page=1;
+ document.getElementById('tableWrap').classList.toggle('expanded',expanded);
+ document.getElementById('btnToggle').textContent=expanded?'收起列表 ↑':'展开全部 ↓';render();}
+function render(){const list=filtered(),cnt=list.length;
+ const pages=Math.max(1,Math.ceil(cnt/PAGE_SIZE));if(page>pages)page=pages;if(page<1)page=1;
+ const shown=expanded?list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE):list.slice(0,PREVIEW);
+ document.getElementById('sortKey').value=sortKey;document.getElementById('sortDir').value=sortDir===1?'asc':'desc';
+ const avg=cnt?list.reduce((s,r)=>s+r.avg,0)/cnt:0;
+ const mx=cnt?Math.max(...list.map(r=>r.total)):0;
+ const pass=cnt?list.filter(r=>r.avg>=60).length:0;
+ document.getElementById('statN').textContent=cnt;
+ document.getElementById('statAvg').textContent=avg.toFixed(1);
+ document.getElementById('statMax').textContent=mx.toFixed(1);
+ document.getElementById('statPass').textContent=(cnt?pass*100/cnt:0).toFixed(1)+'%';
+ document.getElementById('cntHint').textContent='当前显示 '+cnt+' / '+rows.length+' 条记录';
+ const tb=document.getElementById('tbody');
+ if(!cnt){tb.innerHTML='<tr><td colspan=13 class=empty>没有匹配的数据，试试放宽筛选条件</td></tr>';}
+ else{tb.innerHTML=shown.map(r=>'<tr><td>'+esc(r.id)+'</td><td><b>'+esc(r.name)+'</b></td>'+
+  '<td><span class=year-tag>'+esc(r.school_year||'')+'</span></td><td>'+esc(r.major)+'</td>'+
+  '<td>'+esc(r.classno)+'</td><td>'+esc(r.gender)+'</td><td>'+r.math.toFixed(0)+'</td>'+
+  '<td>'+r.c_lang.toFixed(0)+'</td><td>'+r.english.toFixed(0)+'</td><td><b>'+r.total.toFixed(1)+'</b></td>'+
+  '<td>'+pill(r.avg)+' '+r.avg.toFixed(1)+'</td><td>'+esc(r.date||'')+'</td>'+
+  '<td><button class="mini ghost" data-view='+key(r.id)+'>详情</button>'+
+  '<button class="mini ghost" data-edit='+key(r.id)+'>编辑</button>'+
+  '<button class="mini danger" data-del='+key(r.id)+'>删除</button></td></tr>').join('');}
+ const more=document.getElementById('btnMore'),pager=document.getElementById('pager');
+ more.hidden=expanded||cnt<=PREVIEW;pager.hidden=!expanded;
+ if(!more.hidden)more.textContent='展开全部 '+cnt+' 条 ↓';
+ if(expanded){
+  let from=Math.max(1,page-2),to=Math.min(pages,from+4);from=Math.max(1,to-4);
+  let h='<span class=page-info>第 '+page+' / '+pages+' 页 · 共 '+cnt+' 条</span>';
+  h+='<button class="ghost" data-pg="1">首页</button>';
+  h+='<button class="ghost" data-pg="'+Math.max(1,page-1)+'"'+(page===1?' disabled':'')+'>上一页</button>';
+  for(let p=from;p<=to;p++)h+='<button class="'+(p===page?'cur ghost':'ghost')+'" data-pg="'+p+'">'+p+'</button>';
+  h+='<button class="ghost" data-pg="'+Math.min(pages,page+1)+'"'+(page===pages?' disabled':'')+'>下一页</button>';
+  h+='<button class="ghost" data-pg="'+pages+'">末页</button>';
+  pager.innerHTML=h;}
+ const seg=[0,0,0,0,0];list.forEach(r=>{const a=r.avg;seg[a<60?0:a<70?1:a<80?2:a<90?3:4]++;});
+ const top=Math.max(1,...seg),labels=['<60','60-69','70-79','80-89','90+'];
+ const colors=[['#fb7185','#e11d48'],['#fbbf24','#d97706'],['#facc15','#ca8a04'],['#34d399','#059669'],['#60a5fa','#2563eb']];
+ document.getElementById('bars').innerHTML=seg.map((v,i)=>{const w=v?(v*100/top).toFixed(1):0;
+  return '<div class=bar-row><span class=bar-label>'+labels[i]+'</span>'+
+  '<span class=bar-track><span class=bar-fill style='+JSON.stringify('width:'+w+'%;background:linear-gradient(90deg,'+colors[i][0]+','+colors[i][1]+')')+'></span></span>'+
+  '<span class=bar-count>'+v+' 人 · '+(cnt?(v*100/cnt).toFixed(0):0)+'%</span></div>';}).join('');}
+async function loadCloud(silent){
+ if(!silent)setSync('正在从云端读取…',false);
+ try{
+  const {data,error}=await cloud.database.from(TABLE)
+   .select('id,name,gender,age,major,classno,school_year,math,c_lang,english,total,avg,date').order('date',{ascending:false});
+  if(error)throw error;
+  rows=(data||[]).map(r=>calc({id:r.id,name:r.name,gender:r.gender||'',age:+r.age||20,
+   major:r.major||'',classno:r.classno||'',school_year:r.school_year||'',math:+r.math,c_lang:+r.c_lang,english:+r.english,date:r.date||''}));
+  cloudReady=true;setSync('云端已同步 · '+rows.length+' 条',false);render();
+ }catch(e){cloudReady=false;setSync('云端连接失败：'+shortErr(e),true);render();}
+}
+async function cloudUpsert(rec){
+ const payload={id:rec.id,name:rec.name,gender:rec.gender,age:rec.age,major:rec.major,classno:rec.classno,school_year:rec.school_year,
+  math:rec.math,c_lang:rec.c_lang,english:rec.english,total:rec.total,avg:rec.avg,date:rec.date};
+ const {data,error}=await cloud.database.from(TABLE).upsert(payload).select();
+ if(error)throw error;if(!data||!data.length)throw new Error('服务端未确认写入');
+}
+async function cloudDelete(id){
+ const {data,error}=await cloud.database.from(TABLE).delete().eq('id',id).select();
+ if(error)throw error;if(!data||!data.length)throw new Error('未找到该记录或无权删除');
+}
+async function withWrite(fn){
+ if(!cloudReady||!cloud){alert('云端尚未连接成功，改动暂不能保存');return false;}
+ writing++;setSync('正在写入云端…',false);
+ try{await fn();await loadCloud(true);return true;}
+ catch(e){setSync('写入失败：'+shortErr(e),true);alert('保存失败：'+shortErr(e));return false;}
+ finally{writing--;}
+}
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value;onFilter();});
+document.getElementById('year').addEventListener('change',e=>{year=e.target.value;onFilter();});
+document.getElementById('band').addEventListener('change',e=>{band=e.target.value;onFilter();});
+document.getElementById('sortKey').addEventListener('change',e=>{sortKey=e.target.value;sortDir=['id','name','major','classno','gender','date','school_year'].indexOf(sortKey)>=0?1:-1;onFilter();});
+document.getElementById('sortDir').addEventListener('change',e=>{sortDir=e.target.value==='asc'?1:-1;onFilter();});
+document.getElementById('period').addEventListener('change',e=>{applyPeriod(e.target.value);});
+document.getElementById('dateFrom').addEventListener('change',e=>{dateFrom=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});
+document.getElementById('dateTo').addEventListener('change',e=>{dateTo=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});
+document.getElementById('btnRefresh').onclick=()=>loadCloud(false);
+document.getElementById('btnToggle').onclick=()=>toggleRows();
+document.getElementById('tableTitle').onclick=()=>toggleRows();
+document.getElementById('btnMore').onclick=()=>toggleRows();
+document.getElementById('pager').addEventListener('click',e=>{const p=e.target.getAttribute('data-pg');if(p){page=+p;render();}});
+document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click',()=>{
+ const k=th.getAttribute('data-key');
+ if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='id'||k==='name'||k==='major'||k==='classno'||k==='gender'||k==='date'||k==='school_year')?1:-1;}
+ onFilter();}));
+document.getElementById('tbody').addEventListener('click',async e=>{
+ const v0=e.target.getAttribute('data-view');const v=v0?decodeURIComponent(v0):null;
+ if(v){const r=rows.find(x=>x.id===v);if(r){document.getElementById('detailBody').innerHTML=
+  '<div class=detail-line><b>'+esc(r.id)+'　'+esc(r.name)+'</b></div>'+
+  '<div class=detail-line>学年 '+esc(r.school_year||'')+' · 性别 '+esc(r.gender)+' · 年龄 '+r.age+'</div>'+
+  '<div class=detail-line>专业 '+esc(r.major)+' · 班级 '+esc(r.classno)+'</div>'+
+  '<div class=detail-line>数学 '+r.math.toFixed(1)+' / C语言 '+r.c_lang.toFixed(1)+' / 英语 '+r.english.toFixed(1)+'</div>'+
+  '<div class=detail-line>总分 '+r.total.toFixed(1)+' · 均分 '+r.avg.toFixed(1)+' · 日期 '+esc(r.date||'')+'</div>';
+  document.getElementById('detailModal').hidden=false;}return;}
+ const ed0=e.target.getAttribute('data-edit');const ed=ed0?decodeURIComponent(ed0):null;
+ if(ed){const r=rows.find(x=>x.id===ed);if(r){
+  const set=(k,v)=>document.getElementById(k).value=v;
+  set('f_id',r.id);set('f_name',r.name);set('f_year',r.school_year||'2025-2026');
+  set('f_gender',r.gender);set('f_age',r.age);set('f_major',r.major);set('f_classno',r.classno);
+  set('f_math',r.math);set('f_c',r.c_lang);set('f_eng',r.english);set('f_date',r.date||todayISO());
+  document.getElementById('f_id').readOnly=true;
+  document.getElementById('formTitle').textContent='修改成绩';
+  document.getElementById('btnSave').textContent='保存修改';
+  document.getElementById('formModal').hidden=false;}return;}
+ const d0=e.target.getAttribute('data-del');const d=d0?decodeURIComponent(d0):null;
+ if(d&&confirm('确认删除学号 '+d+' 吗？所有访问者都会看到改动。')){await withWrite(()=>cloudDelete(d));}
+});
+document.getElementById('btnClose').onclick=()=>{document.getElementById('detailModal').hidden=true;};
+document.getElementById('btnAdd').onclick=()=>{
+ editingId=null;const set=(k,v)=>document.getElementById(k).value=v;
+ ['f_id','f_name','f_major','f_classno'].forEach(k=>set(k,''));
+ set('f_year','2025-2026');set('f_gender','男');set('f_age',20);
+ ['f_math','f_c','f_eng'].forEach(k=>set(k,0));set('f_date',todayISO());
+ document.getElementById('f_id').readOnly=false;
+ document.getElementById('formTitle').textContent='新增学生';
+ document.getElementById('btnSave').textContent='保存';
+ document.getElementById('formModal').hidden=false;document.getElementById('f_id').focus();};
+document.getElementById('btnCancel').onclick=()=>{document.getElementById('formModal').hidden=true;};
+document.getElementById('btnSave').onclick=async()=>{
+ const g=k=>document.getElementById(k).value.trim();
+ const id=g('f_id'),name=g('f_name'),sy=g('f_year');
+ if(!id||!name||!sy){alert('学号、姓名和学年不能为空');return;}
+ if(id.indexOf(',')>=0||name.indexOf(',')>=0||sy.indexOf(',')>=0){alert('不能包含英文逗号');return;}
+ if(rows.some(r=>r.id===id&&r.id!==editingId)){alert('学号已存在');return;}
+ const m=+g('f_math'),c=+g('f_c'),e2=+g('f_eng');
+ if(!(m>=0&&m<=100&&c>=0&&c<=100&&e2>=0&&e2<=100)){alert('成绩需在 0-100');return;}
+ const dt=g('f_date')||todayISO();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){alert('日期格式应为 YYYY-MM-DD');return;}
+ const rec=calc({id:id,name:name,gender:g('f_gender')||'男',age:+g('f_age')||20,
+  major:g('f_major'),classno:g('f_classno'),school_year:sy,math:m,c_lang:c,english:e2,date:dt});
+ const ok=await withWrite(()=>cloudUpsert(rec));if(!ok)return;
+ document.getElementById('formModal').hidden=true;editingId=null;};
+document.getElementById('btnExport').onclick=()=>{
+ const head='id,name,gender,age,major,classno,school_year,math,c_lang,english,total,avg,date';
+ const lines=[head].concat(rows.map(r=>[r.id,r.name,r.gender,r.age,r.major,r.classno,r.school_year,r.math,r.c_lang,r.english,r.total,r.avg,r.date].join(',')));
+ const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='students.csv';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+applyPeriod('all');
+if(typeof WorkBuddyCloud==='undefined'){setSync('云端脚本加载失败：请检查网络后刷新',true);}
+else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);
+ setInterval(()=>{if(document.getElementById('formModal').hidden&&document.getElementById('detailModal').hidden&&!writing)loadCloud(true);},5000);}
+</script>
+</body>
+</html>
