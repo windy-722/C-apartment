@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>学生成绩管理 · 三学年档案</title>
 <style>
 :root{--bg:#f5f7ff;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--brand2:#7c3aed}
@@ -69,7 +72,7 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 .batch-note code{background:#eef2ff;color:#4338ca;padding:1px 5px;border-radius:5px}
 #batchText{width:100%;height:170px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:10px;line-height:1.5}
 .batch-cond{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;background:var(--card);border-radius:12px 12px 0 0;padding:8px 12px 0;box-shadow:0 6px 20px rgba(30,41,59,.07)}
 .tab{padding:10px 20px;border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;color:var(--muted);font-size:14px;white-space:nowrap}
 .tab:hover{transform:none;box-shadow:none;color:var(--brand)}
 .tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
@@ -348,6 +351,7 @@ const INITIAL=[
 ];
 const PUBLIC_CONFIG={endpoint:"https://student-grade-manager-57470.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_zG898SYuMCbJYUp9qS28f9_3JCo26vBCEPvAN1T4MIrF3i8F4bf5dtk"};
 const TABLE='student_scores';
+const BUILD_ID="Dec 18 2026 15:55:23";
 let cloud=null,cloudReady=false,writing=0;
 let rows=INITIAL.map(r=>({...r}));
 let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';
@@ -602,6 +606,15 @@ applyPeriod('all');
 if(typeof WorkBuddyCloud==='undefined'){setSync('云端脚本加载失败：请检查网络后刷新',true);}
 else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);
  setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal','colsModal'].some(id=>!document.getElementById(id).hidden);if(!busy&&!writing)loadCloud(true);},5000);}
+async function checkUpdate(){try{
+ const url=new URL(location.href);url.pathname='/report.html';
+ url.searchParams.set('_',String(Date.now()));
+ const res=await fetch(url.toString(),{cache:'no-store'});const text=await res.text();
+ const m=text.match(/const BUILD_ID="([^"]+)"/);
+ if(m&&m[1]!==BUILD_ID){const next=new URL(location.href);next.pathname='/report.html';
+  next.searchParams.set('v',encodeURIComponent(m[1]));location.replace(next.toString());}
+ }catch(e){}}
+setTimeout(checkUpdate,3000);
 </script>
 </body>
 </html>

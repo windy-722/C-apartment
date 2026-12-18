@@ -38,6 +38,9 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n", fp);
     fputs("<meta charset=\"UTF-8\">\n", fp);
     fputs("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n", fp);
+    fputs("<meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n", fp);
+    fputs("<meta http-equiv=\"Pragma\" content=\"no-cache\">\n", fp);
+    fputs("<meta http-equiv=\"Expires\" content=\"0\">\n", fp);
     fputs("<title>学生成绩管理 · 三学年档案</title>\n<style>\n", fp);
     fputs(":root{--bg:#f5f7ff;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--brand2:#7c3aed}\n", fp);
     fputs("*{box-sizing:border-box}[hidden]{display:none!important}.col-hidden{display:none!important}\n", fp);
@@ -117,7 +120,8 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("#batchText{width:100%;height:170px;resize:vertical;font-family:ui-monospace,Consolas,monospace;"
           "font-size:12px;padding:10px;line-height:1.5}\n", fp);
     fputs(".batch-cond{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n", fp);
-    fputs(".tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}\n", fp);
+    fputs(".tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;"
+          "background:var(--card);border-radius:12px 12px 0 0;padding:8px 12px 0;box-shadow:0 6px 20px rgba(30,41,59,.07)}\n", fp);
     fputs(".tab{padding:10px 20px;border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;"
           "color:var(--muted);font-size:14px;white-space:nowrap}\n", fp);
     fputs(".tab:hover{transform:none;box-shadow:none;color:var(--brand)}\n", fp);
@@ -275,6 +279,7 @@ int gen_html(const Student *a, int n, const char *outpath)
           "oauthRelayBaseUrl:\"https://www.workbuddy.cn/v2/as/genie-baas/oauth\","
           "publishableKey:\"wbpk_zG898SYuMCbJYUp9qS28f9_3JCo26vBCEPvAN1T4MIrF3i8F4bf5dtk\"};\n", fp);
     fputs("const TABLE='student_scores';\n", fp);
+    fprintf(fp, "const BUILD_ID=\"%s %s\";\n", __DATE__, __TIME__);
     fputs("let cloud=null,cloudReady=false,writing=0;\n", fp);
     fputs("let rows=INITIAL.map(r=>({...r}));\n", fp);
     fputs("let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';\n", fp);
@@ -542,6 +547,16 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);\n", fp);
     fputs(" setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal','colsModal'].some(id=>!document.getElementById(id).hidden);"
           "if(!busy&&!writing)loadCloud(true);},5000);}\n", fp);
+    /* 自动更新：后台比对线上版本号，发现新版则跳到带版本号的 URL 强制刷新 */
+    fputs("async function checkUpdate(){try{\n", fp);
+    fputs(" const url=new URL(location.href);url.pathname='/report.html';\n", fp);
+    fputs(" url.searchParams.set('_',String(Date.now()));\n", fp);
+    fputs(" const res=await fetch(url.toString(),{cache:'no-store'});const text=await res.text();\n", fp);
+    fputs(" const m=text.match(/const BUILD_ID=\"([^\"]+)\"/);\n", fp);
+    fputs(" if(m&&m[1]!==BUILD_ID){const next=new URL(location.href);next.pathname='/report.html';\n", fp);
+    fputs("  next.searchParams.set('v',encodeURIComponent(m[1]));location.replace(next.toString());}\n", fp);
+    fputs(" }catch(e){}}\n", fp);
+    fputs("setTimeout(checkUpdate,3000);\n", fp);
     fputs("</script>\n</body>\n</html>\n", fp);
 
     return fclose(fp) == 0;
