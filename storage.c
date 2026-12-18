@@ -1,4 +1,4 @@
-/* storage.c —— CSV 持久化（A 负责） */
+/* storage.c —— CSV 持久化（C 负责） */
 #include "student.h"
 
 /* 字段顺序固定：

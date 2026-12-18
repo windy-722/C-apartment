@@ -1,4 +1,4 @@
-/* student.h —— 全组唯一契约，P1 冻结 */
+/* student.h —— 全组唯一契约，P1 冻结（组长维护） */
 #ifndef STUDENT_H
 #define STUDENT_H
 
@@ -27,7 +27,7 @@ void  read_line (const char *tips, char *buf, int size);
 int   read_int  (const char *tips, int lo, int hi);
 float read_float(const char *tips, float lo, float hi);
 
-/* 存储 —— A: storage.c */
+/* 存储 —— C: storage.c */
 int   load_all(const char *path, Student *a, int *n);
 int   save_all(const char *path, const Student *a, int n);
 

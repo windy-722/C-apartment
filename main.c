@@ -1,4 +1,4 @@
-/* main.c —— 菜单循环与模块分发（A 负责） */
+/* main.c —— 菜单循环与模块分发（组长负责） */
 #include "student.h"
 
 #ifdef _WIN32
