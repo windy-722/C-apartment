@@ -40,7 +40,7 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n", fp);
     fputs("<title>学生成绩管理 · 三学年档案</title>\n<style>\n", fp);
     fputs(":root{--bg:#f5f7ff;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--brand2:#7c3aed}\n", fp);
-    fputs("*{box-sizing:border-box}[hidden]{display:none!important}\n", fp);
+    fputs("*{box-sizing:border-box}[hidden]{display:none!important}.col-hidden{display:none!important}\n", fp);
     fputs("body{margin:0;background:radial-gradient(1200px 400px at 10% -10%,#e0e7ff,transparent),var(--bg);"
           "color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI','PingFang SC',sans-serif;line-height:1.55}\n", fp);
     fputs(".hero{background:linear-gradient(135deg,#4338ca,#7c3aed 55%,#2563eb);color:#fff;"
@@ -117,21 +117,46 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("#batchText{width:100%;height:170px;resize:vertical;font-family:ui-monospace,Consolas,monospace;"
           "font-size:12px;padding:10px;line-height:1.5}\n", fp);
     fputs(".batch-cond{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n", fp);
+    fputs(".tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}\n", fp);
+    fputs(".tab{padding:10px 20px;border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;"
+          "color:var(--muted);font-size:14px;white-space:nowrap}\n", fp);
+    fputs(".tab:hover{transform:none;box-shadow:none;color:var(--brand)}\n", fp);
+    fputs(".tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}\n", fp);
+    fputs(".cols-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin-bottom:16px}\n", fp);
+    fputs(".cols-grid label{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}\n", fp);
+    fputs(".cols-grid input{width:16px;height:16px}\n", fp);
+    fputs(".trend{display:flex;align-items:flex-end;justify-content:space-around;gap:16px;height:220px;padding:10px 0}\n", fp);
+    fputs(".trend-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end}\n", fp);
+    fputs(".trend-bar{width:100%;max-width:64px;border-radius:8px 8px 0 0;min-height:2px;transition:height .5s}\n", fp);
+    fputs(".trend-val{font-size:13px;font-weight:700}.trend-lab{font-size:12px;color:var(--muted)}\n", fp);
     fputs("@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}"
           "table{font-size:12px}.sync{margin-left:0}.bar-row{grid-template-columns:52px 1fr 82px}}\n", fp);
     fputs("@media(max-width:560px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}"
           ".bar-row{grid-template-columns:48px 1fr 70px}"
-          ".time-group{flex-wrap:wrap}.time-group input[type=date]{flex:1;min-width:125px}}\n", fp);
+          ".time-group{flex-wrap:wrap}.time-group input[type=date]{flex:1;min-width:125px}"
+          ".tabs{gap:0}.tab{padding:9px 12px;font-size:13px}.cols-grid{grid-template-columns:repeat(2,1fr)}}\n", fp);
     fputs("</style>\n</head>\n<body>\n", fp);
 
     fputs("<header class=\"hero\"><h1>学生成绩管理</h1></header>\n", fp);
-    fputs("<main class=\"wrap\">\n<section class=\"cards\">\n", fp);
+    fputs("<main class=\"wrap\">\n", fp);
+    fputs("<div class=\"tabs\">\n", fp);
+    fputs("<button class=\"tab active\" data-tab=\"dash\">数据看板</button>\n", fp);
+    fputs("<button class=\"tab\" data-tab=\"table\">成绩明细</button>\n", fp);
+    fputs("<button class=\"tab\" data-tab=\"trend\">趋势分析</button>\n", fp);
+    fputs("</div>\n", fp);
+
+    /* 标签页一：数据看板（统计卡片 + 分数段分布，纯图表，与数据分离） */
+    fputs("<div class=\"tabpage\" id=\"page-dash\">\n<section class=\"cards\">\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">当前记录</div><div class=\"card-value\" id=\"statN\">0</div></div>\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">平均分</div><div class=\"card-value\" id=\"statAvg\">0</div></div>\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">最高总分</div><div class=\"card-value\" id=\"statMax\">0</div></div>\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">及格率</div><div class=\"card-value\" id=\"statPass\">0</div></div>\n", fp);
     fputs("</section>\n", fp);
+    fputs("<section class=\"panel\"><h2>分数段人员分布</h2><div class=\"bars\" id=\"bars\"></div></section>\n", fp);
+    fputs("</div>\n", fp);
 
+    /* 标签页二：成绩明细（工具栏 + 表格 + 分页） */
+    fputs("<div class=\"tabpage\" id=\"page-table\" hidden>\n", fp);
     fputs("<section class=\"panel\"><div class=\"panel-head\"><h2 id=\"tableTitle\" title=\"点击展开或收起列表\">学生成绩档案</h2>"
           "<button id=\"btnToggle\" class=\"ghost toggle\">展开全部 ↓</button></div>\n<div class=\"toolbar\">\n", fp);
     fputs("<input id=\"q\" placeholder=\"搜索学号 / 姓名 / 专业 / 班级 / 学年 / 日期\">\n", fp);
@@ -157,11 +182,12 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<button id=\"btnAdd\" class=\"primary\">+ 新增</button>\n", fp);
     fputs("<button id=\"btnBatchAdd\" class=\"ghost\">批量新增</button>\n", fp);
     fputs("<button id=\"btnBatchDel\" class=\"danger\">批量删除</button>\n", fp);
+    fputs("<button id=\"btnCols\" class=\"ghost\">列设置</button>\n", fp);
     fputs("<button id=\"btnExport\" class=\"ghost\">导出 CSV</button>\n", fp);
     fputs("<button id=\"btnRefresh\" class=\"ghost\">刷新云端</button>\n", fp);
     fputs("<span id=\"syncState\" class=\"sync\">连接云端…</span>\n</div>\n", fp);
     fputs("<div class=\"hint\" id=\"cntHint\"></div>\n", fp);
-    fputs("<div class=\"hint\">默认只显示前 12 条，展开后每页 20 条可翻页 · 支持批量新增与按条件批量删除 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>\n", fp);
+    fputs("<div class=\"hint\">默认只显示前 12 条，展开后每页 20 条可翻页 · 「列设置」勾选要显示的列 · 支持批量新增与按条件批量删除 · 可用「排序」下拉或点表头切换排序 · 图表在「数据看板 / 趋势分析」标签，与明细分离 · 每 5 秒自动同步</div>\n", fp);
     fputs("<div id=\"tableWrap\" class=\"table-wrap\"><table><thead><tr>\n", fp);
     fputs("<th data-key=\"id\">学号</th><th data-key=\"name\">姓名</th><th data-key=\"school_year\">学年</th>\n", fp);
     fputs("<th data-key=\"major\">专业</th><th data-key=\"classno\">班级</th><th data-key=\"gender\">性别</th>\n", fp);
@@ -169,9 +195,14 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<th data-key=\"total\">总分</th><th data-key=\"avg\">均分</th><th data-key=\"date\">日期</th><th>操作</th>\n", fp);
     fputs("</tr></thead><tbody id=\"tbody\"></tbody></table></div>\n", fp);
     fputs("<div class=\"table-foot\"><button id=\"btnMore\" class=\"ghost toggle\" hidden>展开全部 ↓</button>"
-          "<div id=\"pager\" class=\"pager\" hidden></div></div>\n</section>\n", fp);
+          "<div id=\"pager\" class=\"pager\" hidden></div></div>\n</section>\n</div>\n", fp);
 
-    fputs("<section class=\"panel\"><h2>分数段人员分布</h2><div class=\"bars\" id=\"bars\"></div></section>\n", fp);
+    /* 标签页三：趋势分析（各学年平均分柱状图，图表与数据分离） */
+    fputs("<div class=\"tabpage\" id=\"page-trend\" hidden>\n", fp);
+    fputs("<section class=\"panel\"><h2>各学年成绩趋势</h2>\n", fp);
+    fputs("<p class=\"hint\">按学年对比平均分与及格率，直观呈现三学年的整体变化（随筛选条件联动）。</p>\n", fp);
+    fputs("<div class=\"trend\" id=\"trend\"></div></section>\n", fp);
+    fputs("</div>\n", fp);
     fputs("</main>\n", fp);
 
     fputs("<div class=\"modal\" id=\"formModal\" hidden><div class=\"modal-card\"><h2 id=\"formTitle\">新增学生</h2><div class=\"form-grid\">\n", fp);
@@ -212,6 +243,13 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<div class=\"form-actions\"><button id=\"btnBatchDelCancel\" class=\"ghost\">取消</button>"
           "<button id=\"btnBatchDelDo\" class=\"danger\">确认删除</button></div></div></div>\n", fp);
 
+    /* ---------- 列设置弹窗 ---------- */
+    fputs("<div class=\"modal\" id=\"colsModal\" hidden><div class=\"modal-card\"><h2>列设置</h2>\n", fp);
+    fputs("<p class=\"batch-note\">勾选需要在表格中显示的列。「操作」列始终保留，至少保留一列。</p>\n", fp);
+    fputs("<div class=\"cols-grid\" id=\"colsGrid\"></div>\n", fp);
+    fputs("<div class=\"form-actions\"><button id=\"btnColsReset\" class=\"ghost\">恢复默认</button>"
+          "<button id=\"btnColsClose\" class=\"primary\">完成</button></div></div></div>\n", fp);
+
     /* ---------- C 把当前学生数据内嵌为 JSON（仅作离线兜底展示） ---------- */
     fputs("<script src=\"https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js\"></script>\n", fp);
     fputs("<script>\nconst INITIAL=[\n", fp);
@@ -241,6 +279,10 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("let rows=INITIAL.map(r=>({...r}));\n", fp);
     fputs("let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';\n", fp);
     fputs("let expanded=false,page=1,PREVIEW=12,PAGE_SIZE=20;\n", fp);
+    fputs("const COLS=[['id','学号'],['name','姓名'],['school_year','学年'],['major','专业'],['classno','班级'],"
+          "['gender','性别'],['math','数学'],['c_lang','C语言'],['english','英语'],['total','总分'],['avg','均分'],['date','日期']];\n", fp);
+    fputs("const COL_DEFAULT=['id','name','school_year','major','classno','gender','math','c_lang','english','total','avg','date'];\n", fp);
+    fputs("let visCols=COL_DEFAULT.slice();\n", fp);
     fputs("function setSync(msg,err){const el=document.getElementById('syncState');el.textContent=msg;el.className=err?'sync err':'sync';}\n", fp);
     fputs("function shortErr(e){const m=(e&&(e.message||e.hint||e.error_description))||String(e||'未知错误');return m.length>80?m.slice(0,80)+'…':m;}\n", fp);
     fputs("function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}\n", fp);
@@ -282,13 +324,18 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" document.getElementById('statMax').textContent=mx.toFixed(1);\n", fp);
     fputs(" document.getElementById('statPass').textContent=(cnt?pass*100/cnt:0).toFixed(1)+'%';\n", fp);
     fputs(" document.getElementById('cntHint').textContent='当前显示 '+cnt+' / '+rows.length+' 条记录';\n", fp);
-    fputs(" const tb=document.getElementById('tbody');\n", fp);
-    fputs(" if(!cnt){tb.innerHTML='<tr><td colspan=13 class=empty>没有匹配的数据，试试放宽筛选条件</td></tr>';}\n", fp);
-    fputs(" else{tb.innerHTML=shown.map(r=>'<tr><td>'+esc(r.id)+'</td><td><b>'+esc(r.name)+'</b></td>'+\n", fp);
-    fputs("  '<td><span class=year-tag>'+esc(r.school_year||'')+'</span></td><td>'+esc(r.major)+'</td>'+\n", fp);
-    fputs("  '<td>'+esc(r.classno)+'</td><td>'+esc(r.gender)+'</td><td>'+r.math.toFixed(0)+'</td>'+\n", fp);
-    fputs("  '<td>'+r.c_lang.toFixed(0)+'</td><td>'+r.english.toFixed(0)+'</td><td><b>'+r.total.toFixed(1)+'</b></td>'+\n", fp);
-    fputs("  '<td>'+pill(r.avg)+' '+r.avg.toFixed(1)+'</td><td>'+esc(r.date||'')+'</td>'+\n", fp);
+    fputs(" const tb=document.getElementById('tbody'),N=visCols.length;\n", fp);
+    fputs(" document.querySelector('#tableWrap thead tr').innerHTML=visCols.map(k=>{\n", fp);
+    fputs("  const lab=COLS.find(c=>c[0]===k)[1];return '<th data-key='+k+'>'+lab+'</th>';}).join('')+'<th>操作</th>';\n", fp);
+    fputs(" bindTh();\n", fp);
+    fputs(" const cell=(r,k)=>{if(k==='name')return '<b>'+esc(r.name)+'</b>';\n", fp);
+    fputs("  if(k==='school_year')return '<span class=year-tag>'+esc(r.school_year||'')+'</span>';\n", fp);
+    fputs("  if(k==='total')return '<b>'+r.total.toFixed(1)+'</b>';\n", fp);
+    fputs("  if(k==='avg')return pill(r.avg)+' '+r.avg.toFixed(1);\n", fp);
+    fputs("  if(k==='math'||k==='c_lang'||k==='english')return (+r[k]).toFixed(0);\n", fp);
+    fputs("  return esc(r[k]==null?'':r[k]);};\n", fp);
+    fputs(" if(!cnt){tb.innerHTML='<tr><td colspan='+(N+1)+' class=empty>没有匹配的数据，试试放宽筛选条件</td></tr>';}\n", fp);
+    fputs(" else{tb.innerHTML=shown.map(r=>'<tr>'+visCols.map(k=>'<td>'+cell(r,k)+'</td>').join('')+\n", fp);
     fputs("  '<td><button class=\"mini ghost\" data-view='+key(r.id)+'>详情</button>'+\n", fp);
     fputs("  '<button class=\"mini ghost\" data-edit='+key(r.id)+'>编辑</button>'+\n", fp);
     fputs("  '<button class=\"mini danger\" data-del='+key(r.id)+'>删除</button></td></tr>').join('');}\n", fp);
@@ -311,7 +358,18 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" document.getElementById('bars').innerHTML=seg.map((v,i)=>{const w=v?(v*100/top).toFixed(1):0;\n", fp);
     fputs("  return '<div class=bar-row><span class=bar-label>'+labels[i]+'</span>'+\n", fp);
     fputs("  '<span class=bar-track><span class=bar-fill style='+JSON.stringify('width:'+w+'%;background:linear-gradient(90deg,'+colors[i][0]+','+colors[i][1]+')')+'></span></span>'+\n", fp);
-    fputs("  '<span class=bar-count>'+v+' 人 · '+(cnt?(v*100/cnt).toFixed(0):0)+'%</span></div>';}).join('');}\n", fp);
+    fputs("  '<span class=bar-count>'+v+' 人 · '+(cnt?(v*100/cnt).toFixed(0):0)+'%</span></div>';}).join('');\n", fp);
+    fputs(" renderTrend(list);}\n", fp);
+    fputs("function renderTrend(list){\n", fp);
+    fputs(" const ys=['2023-2024','2024-2025','2025-2026'];\n", fp);
+    fputs(" const g=ys.map(y=>{const sub=list.filter(r=>r.school_year===y);\n", fp);
+    fputs("  return {y:y,n:sub.length,avg:sub.length?sub.reduce((s,r)=>s+r.avg,0)/sub.length:0,\n", fp);
+    fputs("   pass:sub.length?sub.filter(r=>r.avg>=60).length*100/sub.length:0};});\n", fp);
+    fputs(" const mx=Math.max(1,...g.map(x=>x.avg));\n", fp);
+    fputs(" document.getElementById('trend').innerHTML=g.map(x=>{const h=x.avg?Math.max(4,x.avg/mx*150):4;\n", fp);
+    fputs("  return '<div class=trend-col><div class=trend-val>'+x.avg.toFixed(1)+'</div>'+\n", fp);
+    fputs("  '<div class=trend-bar style=\"height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,#7c3aed,#4f46e5)\"></div>'+\n", fp);
+    fputs("  '<div class=trend-lab>'+x.y+'</div><div class=trend-lab>'+x.n+' 条 · 及格 '+x.pass.toFixed(0)+'%</div></div>';}).join('');}\n", fp);
 
     fputs("async function loadCloud(silent){\n", fp);
     fputs(" if(!silent)setSync('正在从云端读取…',false);\n", fp);
@@ -403,10 +461,10 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("document.getElementById('tableTitle').onclick=()=>toggleRows();\n", fp);
     fputs("document.getElementById('btnMore').onclick=()=>toggleRows();\n", fp);
     fputs("document.getElementById('pager').addEventListener('click',e=>{const p=e.target.getAttribute('data-pg');if(p){page=+p;render();}});\n", fp);
-    fputs("document.querySelectorAll('th[data-key]').forEach(th=>th.addEventListener('click',()=>{\n", fp);
+    fputs("function bindTh(){document.querySelectorAll('#tableWrap th[data-key]').forEach(th=>th.onclick=()=>{\n", fp);
     fputs(" const k=th.getAttribute('data-key');\n", fp);
     fputs(" if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='id'||k==='name'||k==='major'||k==='classno'||k==='gender'||k==='date'||k==='school_year')?1:-1;}\n", fp);
-    fputs(" onFilter();}));\n", fp);
+    fputs(" onFilter();});}\n", fp);
     fputs("document.getElementById('tbody').addEventListener('click',async e=>{\n", fp);
     fputs(" const v0=e.target.getAttribute('data-view');const v=v0?decodeURIComponent(v0):null;\n", fp);
     fputs(" if(v){const r=rows.find(x=>x.id===v);if(r){document.getElementById('detailBody').innerHTML=\n", fp);
@@ -461,10 +519,28 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" const blob=new Blob(['\\ufeff'+lines.join('\\n')],{type:'text/csv;charset=utf-8'});\n", fp);
     fputs(" const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='students.csv';a.click();\n", fp);
     fputs(" setTimeout(()=>URL.revokeObjectURL(a.href),1000);};\n", fp);
+
+    /* 标签页切换 */
+    fputs("document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{\n", fp);
+    fputs(" document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));\n", fp);
+    fputs(" const t=b.getAttribute('data-tab');\n", fp);
+    fputs(" ['dash','table','trend'].forEach(x=>document.getElementById('page-'+x).hidden=(x!==t));});\n", fp);
+
+    /* 列设置 */
+    fputs("function renderCols(){document.getElementById('colsGrid').innerHTML=COLS.map(c=>\n", fp);
+    fputs(" '<label><input type=checkbox data-col='+c[0]+(visCols.indexOf(c[0])>=0?' checked':'')+'>'+c[1]+'</label>').join('');}\n", fp);
+    fputs("document.getElementById('btnCols').onclick=()=>{renderCols();document.getElementById('colsModal').hidden=false;};\n", fp);
+    fputs("document.getElementById('colsGrid').addEventListener('change',e=>{\n", fp);
+    fputs(" const k=e.target.getAttribute('data-col');if(!k)return;\n", fp);
+    fputs(" if(e.target.checked){if(visCols.indexOf(k)<0)visCols=COLS.map(c=>c[0]).filter(x=>x===k||visCols.indexOf(x)>=0);}\n", fp);
+    fputs(" else{if(visCols.length<=1){e.target.checked=true;return;}visCols=visCols.filter(x=>x!==k);}\n", fp);
+    fputs(" render();});\n", fp);
+    fputs("document.getElementById('btnColsReset').onclick=()=>{visCols=COL_DEFAULT.slice();renderCols();render();};\n", fp);
+    fputs("document.getElementById('btnColsClose').onclick=()=>{document.getElementById('colsModal').hidden=true;};\n", fp);
     fputs("applyPeriod('all');\n", fp);
     fputs("if(typeof WorkBuddyCloud==='undefined'){setSync('云端脚本加载失败：请检查网络后刷新',true);}\n", fp);
     fputs("else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);\n", fp);
-    fputs(" setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal'].some(id=>!document.getElementById(id).hidden);"
+    fputs(" setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal','colsModal'].some(id=>!document.getElementById(id).hidden);"
           "if(!busy&&!writing)loadCloud(true);},5000);}\n", fp);
     fputs("</script>\n</body>\n</html>\n", fp);
 
