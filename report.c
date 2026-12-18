@@ -56,7 +56,9 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(".card{background:var(--card);border-radius:14px;padding:18px 16px;text-align:center;"
           "box-shadow:0 8px 24px rgba(30,41,59,.07);border-top:4px solid var(--brand)}\n", fp);
     fputs(".card:nth-child(2){border-top-color:#0ea5e9}.card:nth-child(3){border-top-color:#f59e0b}"
-          ".card:nth-child(4){border-top-color:#10b981}\n", fp);
+          ".card:nth-child(4){border-top-color:#10b981}.card:nth-child(5){border-top-color:#f43f5e}"
+          ".card:nth-child(6){border-top-color:#14b8a6}.card:nth-child(7){border-top-color:#8b5cf6}"
+          ".card:nth-child(8){border-top-color:#64748b}\n", fp);
     fputs(".card-label{font-size:13px;color:var(--muted)}.card-value{font-size:30px;font-weight:750;color:var(--brand)}\n", fp);
     fputs(".panel{background:var(--card);border:1px solid rgba(226,232,240,.9);border-radius:14px;"
           "padding:20px 22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(30,41,59,.06)}\n", fp);
@@ -106,6 +108,27 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(".bar-track{height:22px;background:#eef2f7;border-radius:999px;overflow:hidden}\n", fp);
     fputs(".bar-fill{display:block;height:100%;min-width:2px;border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}\n", fp);
     fputs(".bar-count{font-size:12px;color:var(--muted);text-align:right}\n", fp);
+    fputs(".stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}\n", fp);
+    fputs(".stat-box{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}\n", fp);
+    fputs(".stat-box .v{font-size:23px;font-weight:750;color:var(--brand)}\n", fp);
+    fputs(".stat-box .l{font-size:12px;color:var(--muted);margin-top:3px}\n", fp);
+    fputs(".stat-box .sub{font-size:11px;color:#94a3b8;margin-top:4px}\n", fp);
+    fputs(".gender{display:flex;height:34px;border-radius:999px;overflow:hidden;margin-top:6px}\n", fp);
+    fputs(".gender span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:0}\n", fp);
+    fputs(".glegend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}\n", fp);
+    fputs(".glegend b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}\n", fp);
+    fputs(".trend3{display:flex;justify-content:space-around;gap:18px;align-items:flex-end;height:210px;padding:8px 0 0}\n", fp);
+    fputs(".tg-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end}\n", fp);
+    fputs(".tg-group{display:flex;align-items:flex-end;gap:4px;height:150px}\n", fp);
+    fputs(".tg-bar{width:16px;border-radius:5px 5px 0 0;min-height:2px;position:relative}\n", fp);
+    fputs(".tg-bar i{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;"
+          "color:var(--muted);font-style:normal;white-space:nowrap}\n", fp);
+    fputs(".tg-cap{font-size:13px;font-weight:600;color:var(--ink)}\n", fp);
+    fputs(".tg-sub{font-size:11px;color:var(--muted)}\n", fp);
+    fputs(".stack{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:3px 0}\n", fp);
+    fputs(".stack i{display:block;height:100%;min-width:0}\n", fp);
+    fputs(".seglegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}\n", fp);
+    fputs(".seglegend b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}\n", fp);
     fputs(".modal{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);"
           "display:flex;align-items:center;justify-content:center;z-index:20}\n", fp);
     fputs(".modal-card{background:#fff;border-radius:16px;padding:24px 26px;width:min(720px,92vw);"
@@ -152,10 +175,17 @@ int gen_html(const Student *a, int n, const char *outpath)
     /* 标签页一：数据看板（统计卡片 + 分数段分布，纯图表，与数据分离） */
     fputs("<div class=\"tabpage\" id=\"page-dash\">\n<section class=\"cards\">\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">当前记录</div><div class=\"card-value\" id=\"statN\">0</div></div>\n", fp);
-    fputs("<div class=\"card\"><div class=\"card-label\">平均分</div><div class=\"card-value\" id=\"statAvg\">0</div></div>\n", fp);
+    fputs("<div class=\"card\"><div class=\"card-label\">平均均分</div><div class=\"card-value\" id=\"statAvg\">0</div></div>\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">最高总分</div><div class=\"card-value\" id=\"statMax\">0</div></div>\n", fp);
     fputs("<div class=\"card\"><div class=\"card-label\">及格率</div><div class=\"card-value\" id=\"statPass\">0</div></div>\n", fp);
+    fputs("<div class=\"card\"><div class=\"card-label\">最低总分</div><div class=\"card-value\" id=\"statMin\">0</div></div>\n", fp);
+    fputs("<div class=\"card\"><div class=\"card-label\">总分中位数</div><div class=\"card-value\" id=\"statMed\">0</div></div>\n", fp);
+    fputs("<div class=\"card\"><div class=\"card-label\">优秀率（≥90）</div><div class=\"card-value\" id=\"statExc\">0</div></div>\n", fp);
+    fputs("<div class=\"card\"><div class=\"card-label\">男 / 女人数</div><div class=\"card-value\" id=\"statGender\">0</div></div>\n", fp);
     fputs("</section>\n", fp);
+    fputs("<section class=\"panel\"><h2>三科平均分对比</h2><div class=\"stat-grid\" id=\"subjectBoxes\"></div></section>\n", fp);
+    fputs("<section class=\"panel\"><h2>男女生比例</h2><div class=\"gender\" id=\"genderBar\"></div>"
+          "<div class=\"glegend\" id=\"genderLegend\"></div></section>\n", fp);
     fputs("<section class=\"panel\"><h2>分数段人员分布</h2><div class=\"bars\" id=\"bars\"></div></section>\n", fp);
     fputs("</div>\n", fp);
 
@@ -203,9 +233,21 @@ int gen_html(const Student *a, int n, const char *outpath)
 
     /* 标签页三：趋势分析（各学年平均分柱状图，图表与数据分离） */
     fputs("<div class=\"tabpage\" id=\"page-trend\" hidden>\n", fp);
-    fputs("<section class=\"panel\"><h2>各学年成绩趋势</h2>\n", fp);
-    fputs("<p class=\"hint\">按学年对比平均分与及格率，直观呈现三学年的整体变化（随筛选条件联动）。</p>\n", fp);
-    fputs("<div class=\"trend\" id=\"trend\"></div></section>\n", fp);
+    fputs("<section class=\"panel\"><h2>各学年三科成绩趋势</h2>\n", fp);
+    fputs("<p class=\"hint\">每个学年一组，从左到右为数学 / C语言 / 英语平均分；柱顶为分数，下方为该学年均分、记录数与及格率（随筛选联动）。</p>\n", fp);
+    fputs("<div class=\"glegend\"><span><b style=\"background:#0ea5e9\"></b>数学</span>"
+          "<span><b style=\"background:#8b5cf6\"></b>C语言</span>"
+          "<span><b style=\"background:#10b981\"></b>英语</span></div>\n", fp);
+    fputs("<div class=\"trend3\" id=\"trend\"></div></section>\n", fp);
+    fputs("<section class=\"panel\"><h2>各学年分数段结构</h2>\n", fp);
+    fputs("<p class=\"hint\">每个学年按均分拆成五档，横条按人数比例堆叠，可看出每年成绩结构的迁移。</p>\n", fp);
+    fputs("<div id=\"yearStack\" class=\"bars\"></div>\n", fp);
+    fputs("<div class=\"seglegend\"><span><b style=\"background:#fb7185\"></b>&lt;60</span>"
+          "<span><b style=\"background:#fbbf24\"></b>60-69</span><span><b style=\"background:#facc15\"></b>70-79</span>"
+          "<span><b style=\"background:#34d399\"></b>80-89</span><span><b style=\"background:#60a5fa\"></b>90+</span></div></section>\n", fp);
+    fputs("<section class=\"panel\"><h2>各专业平均分排名</h2>\n", fp);
+    fputs("<p class=\"hint\">按专业汇总均分并从高到低排列，条形长度按最高专业等比缩放。</p>\n", fp);
+    fputs("<div id=\"majorRank\" class=\"bars\"></div></section>\n", fp);
     fputs("</div>\n", fp);
     fputs("</main>\n", fp);
 
@@ -328,6 +370,27 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" document.getElementById('statAvg').textContent=avg.toFixed(1);\n", fp);
     fputs(" document.getElementById('statMax').textContent=mx.toFixed(1);\n", fp);
     fputs(" document.getElementById('statPass').textContent=(cnt?pass*100/cnt:0).toFixed(1)+'%';\n", fp);
+    fputs(" const totals=list.map(r=>r.total).sort((a,b)=>a-b);\n", fp);
+    fputs(" const mn=cnt?totals[0]:0;\n", fp);
+    fputs(" const med=cnt?(totals[Math.floor((cnt-1)/2)]+totals[Math.floor(cnt/2)])/2:0;\n", fp);
+    fputs(" const exc=cnt?list.filter(r=>r.avg>=90).length*100/cnt:0;\n", fp);
+    fputs(" const male=list.filter(r=>r.gender==='男').length,female=cnt-male;\n", fp);
+    fputs(" document.getElementById('statMin').textContent=mn.toFixed(1);\n", fp);
+    fputs(" document.getElementById('statMed').textContent=med.toFixed(1);\n", fp);
+    fputs(" document.getElementById('statExc').textContent=exc.toFixed(1)+'%';\n", fp);
+    fputs(" document.getElementById('statGender').innerHTML='<span style=\"color:#2563eb\">'+male+'</span> / <span style=\"color:#db2777\">'+female+'</span>';\n", fp);
+    fputs(" const subj=[['数学','math','#0ea5e9'],['C语言','c_lang','#8b5cf6'],['英语','english','#10b981']];\n", fp);
+    fputs(" const smax=Math.max(1,...subj.map(s=>cnt?list.reduce((t,r)=>t+(+r[s[1]]||0),0)/cnt:0));\n", fp);
+    fputs(" document.getElementById('subjectBoxes').innerHTML=subj.map(s=>{const v=cnt?list.reduce((t,r)=>t+(+r[s[1]]||0),0)/cnt:0;\n", fp);
+    fputs("  return '<div class=stat-box><div class=v style=\"color:'+s[2]+'\">'+v.toFixed(1)+'</div>'+\n", fp);
+    fputs("  '<div class=l>'+s[0]+'平均分</div><div class=sub>占全科比 '+(cnt?(v*3/(list.reduce((t,r)=>t+r.total,0)||1)*100).toFixed(1):0)+'%</div></div>';}).join('');\n", fp);
+    fputs(" const mp=cnt?male*100/cnt:0;\n", fp);
+    fputs(" document.getElementById('genderBar').innerHTML='<span style=\"width:'+mp+'%;background:linear-gradient(90deg,#38bdf8,#2563eb)\">'+"
+          "(mp>=12?male+' 人 '+mp.toFixed(1)+'%':'')+'</span>'+\n", fp);
+    fputs("  '<span style=\"width:'+(100-mp)+'%;background:linear-gradient(90deg,#f472b6,#db2777)\">'+"
+          "((100-mp)>=12?female+' 人 '+(100-mp).toFixed(1)+'%':'')+'</span>';\n", fp);
+    fputs(" document.getElementById('genderLegend').innerHTML='<span><b style=\"background:#2563eb\"></b>男生 '+male+' 人 · '+mp.toFixed(1)+'%</span>'+\n", fp);
+    fputs("  '<span><b style=\"background:#db2777\"></b>女生 '+female+' 人 · '+(100-mp).toFixed(1)+'%</span>';\n", fp);
     fputs(" document.getElementById('cntHint').textContent='当前显示 '+cnt+' / '+rows.length+' 条记录';\n", fp);
     fputs(" const tb=document.getElementById('tbody'),N=visCols.length;\n", fp);
     fputs(" document.querySelector('#tableWrap thead tr').innerHTML=visCols.map(k=>{\n", fp);
@@ -367,14 +430,31 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" renderTrend(list);}\n", fp);
     fputs("function renderTrend(list){\n", fp);
     fputs(" const ys=['2023-2024','2024-2025','2025-2026'];\n", fp);
-    fputs(" const g=ys.map(y=>{const sub=list.filter(r=>r.school_year===y);\n", fp);
-    fputs("  return {y:y,n:sub.length,avg:sub.length?sub.reduce((s,r)=>s+r.avg,0)/sub.length:0,\n", fp);
-    fputs("   pass:sub.length?sub.filter(r=>r.avg>=60).length*100/sub.length:0};});\n", fp);
-    fputs(" const mx=Math.max(1,...g.map(x=>x.avg));\n", fp);
-    fputs(" document.getElementById('trend').innerHTML=g.map(x=>{const h=x.avg?Math.max(4,x.avg/mx*150):4;\n", fp);
-    fputs("  return '<div class=trend-col><div class=trend-val>'+x.avg.toFixed(1)+'</div>'+\n", fp);
-    fputs("  '<div class=trend-bar style=\"height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,#7c3aed,#4f46e5)\"></div>'+\n", fp);
-    fputs("  '<div class=trend-lab>'+x.y+'</div><div class=trend-lab>'+x.n+' 条 · 及格 '+x.pass.toFixed(0)+'%</div></div>';}).join('');}\n", fp);
+    fputs(" const subj=[['数学','math','#0ea5e9'],['C语言','c_lang','#8b5cf6'],['英语','english','#10b981']];\n", fp);
+    fputs(" const g=ys.map(y=>{const sub=list.filter(r=>r.school_year===y),n=sub.length;\n", fp);
+    fputs("  const m=k=>n?sub.reduce((t,r)=>t+(+r[k]||0),0)/n:0;\n", fp);
+    fputs("  return {y:y,n:n,avg:n?sub.reduce((s,r)=>s+r.avg,0)/n:0,\n", fp);
+    fputs("   pass:n?sub.filter(r=>r.avg>=60).length*100/n:0,sc:subj.map(s=>m(s[1])),sub:sub};});\n", fp);
+    fputs(" const mx=Math.max(1,...g.flatMap(x=>x.sc));\n", fp);
+    fputs(" document.getElementById('trend').innerHTML=g.map(x=>{\n", fp);
+    fputs("  const bars=x.sc.map((v,i)=>{const h=v?Math.max(3,v/mx*140):3,c=subj[i][2];\n", fp);
+    fputs("   return '<div class=tg-bar style=\"height:'+h.toFixed(0)+'px;background:linear-gradient(180deg,'+c+','+c+')\">';\n", fp);
+    fputs("    +'<i>'+v.toFixed(0)+'</i></div>';}).join('');\n", fp);
+    fputs("  return '<div class=tg-col><div class=tg-cap>'+x.avg.toFixed(1)+'</div><div class=tg-group>'+bars+'</div>'+\n", fp);
+    fputs("   '<div class=tg-cap>'+x.y+'</div><div class=tg-sub>'+x.n+' 条 · 及格 '+x.pass.toFixed(0)+'%</div></div>';}).join('');\n", fp);
+    fputs(" const segs=[['<60','#fb7185'],['60-69','#fbbf24'],['70-79','#facc15'],['80-89','#34d399'],['90+','#60a5fa']];\n", fp);
+    fputs(" document.getElementById('yearStack').innerHTML=g.map(x=>{const n=x.sub.length||1;\n", fp);
+    fputs("  const s=[0,0,0,0,0];x.sub.forEach(r=>{const a=r.avg;s[a<60?0:a<70?1:a<80?2:a<90?3:4]++;});\n", fp);
+    fputs("  return '<div class=bar-row><span class=bar-label>'+x.y+'</span><span class=stack>'+\n", fp);
+    fputs("   s.map((v,i)=>'<i style=\"width:'+(v*100/n).toFixed(1)+'%;background:'+segs[i][1]+'\" title=\"'+segs[i][0]+'：'+v+' 人\"></i>').join('')+\n", fp);
+    fputs("   '</span><span class=bar-count>'+x.sub.length+' 条</span></div>';}).join('');\n", fp);
+    fputs(" const mmap={};list.forEach(r=>{const m=r.major||'未填';if(!mmap[m])mmap[m]={n:0,s:0};mmap[m].n++;mmap[m].s+=r.avg;});\n", fp);
+    fputs(" const majors=Object.keys(mmap).map(m=>({m:m,n:mmap[m].n,a:mmap[m].s/mmap[m].n})).sort((p,q)=>q.a-p.a);\n", fp);
+    fputs(" const amax=Math.max(1,...majors.map(x=>x.a));\n", fp);
+    fputs(" document.getElementById('majorRank').innerHTML=majors.map(x=>{const w=(x.a/amax*100).toFixed(1);\n", fp);
+    fputs("  return '<div class=bar-row><span class=bar-label>'+esc(x.m)+'</span>'+\n", fp);
+    fputs("   '<span class=bar-track><span class=bar-fill style=\"width:'+w+'%;background:linear-gradient(90deg,#818cf8,#4f46e5)\"></span></span>'+\n", fp);
+    fputs("   '<span class=bar-count>'+x.a.toFixed(1)+' 分 · '+x.n+' 人</span></div>';}).join('');}\n", fp);
 
     fputs("async function loadCloud(silent){\n", fp);
     fputs(" if(!silent)setSync('正在从云端读取…',false);\n", fp);
