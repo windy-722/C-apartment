@@ -112,6 +112,11 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(".form-grid label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}\n", fp);
     fputs(".form-actions{display:flex;justify-content:flex-end;gap:10px}\n", fp);
     fputs(".detail-line{padding:7px 0;border-bottom:1px dashed var(--line)}\n", fp);
+    fputs(".batch-note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.7}\n", fp);
+    fputs(".batch-note code{background:#eef2ff;color:#4338ca;padding:1px 5px;border-radius:5px}\n", fp);
+    fputs("#batchText{width:100%;height:170px;resize:vertical;font-family:ui-monospace,Consolas,monospace;"
+          "font-size:12px;padding:10px;line-height:1.5}\n", fp);
+    fputs(".batch-cond{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n", fp);
     fputs("@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}"
           "table{font-size:12px}.sync{margin-left:0}.bar-row{grid-template-columns:52px 1fr 82px}}\n", fp);
     fputs("@media(max-width:560px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}"
@@ -150,11 +155,13 @@ int gen_html(const Student *a, int n, const char *outpath)
           "<span id=\"dateRange\" hidden style=\"display:flex;gap:6px;align-items:center;flex-wrap:wrap\">"
           "<input type=\"date\" id=\"dateFrom\"><span>至</span><input type=\"date\" id=\"dateTo\"></span></div>\n", fp);
     fputs("<button id=\"btnAdd\" class=\"primary\">+ 新增</button>\n", fp);
+    fputs("<button id=\"btnBatchAdd\" class=\"ghost\">批量新增</button>\n", fp);
+    fputs("<button id=\"btnBatchDel\" class=\"danger\">批量删除</button>\n", fp);
     fputs("<button id=\"btnExport\" class=\"ghost\">导出 CSV</button>\n", fp);
     fputs("<button id=\"btnRefresh\" class=\"ghost\">刷新云端</button>\n", fp);
     fputs("<span id=\"syncState\" class=\"sync\">连接云端…</span>\n</div>\n", fp);
     fputs("<div class=\"hint\" id=\"cntHint\"></div>\n", fp);
-    fputs("<div class=\"hint\">默认只显示前 12 条，展开后每页 20 条可翻页 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>\n", fp);
+    fputs("<div class=\"hint\">默认只显示前 12 条，展开后每页 20 条可翻页 · 支持批量新增与按条件批量删除 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>\n", fp);
     fputs("<div id=\"tableWrap\" class=\"table-wrap\"><table><thead><tr>\n", fp);
     fputs("<th data-key=\"id\">学号</th><th data-key=\"name\">姓名</th><th data-key=\"school_year\">学年</th>\n", fp);
     fputs("<th data-key=\"major\">专业</th><th data-key=\"classno\">班级</th><th data-key=\"gender\">性别</th>\n", fp);
@@ -185,6 +192,25 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<div class=\"modal\" id=\"detailModal\" hidden><div class=\"modal-card\"><h2>学生详情</h2>\n", fp);
     fputs("<div id=\"detailBody\"></div><div class=\"form-actions\"><button id=\"btnClose\" class=\"ghost\">关闭</button></div>"
           "</div></div>\n", fp);
+
+    /* ---------- 批量新增弹窗 ---------- */
+    fputs("<div class=\"modal\" id=\"batchAddModal\" hidden><div class=\"modal-card\"><h2>批量新增学生</h2>\n", fp);
+    fputs("<p class=\"batch-note\">每行一名学生，字段用英文逗号分隔，顺序：<code>学号,姓名,性别,年龄,专业,班级,学年,数学,C语言,英语,日期</code>"
+          "。学号重复的行会自动跳过，成绩需在 0-100。第一行若为表头会自动忽略。</p>\n", fp);
+    fputs("<textarea id=\"batchText\" placeholder=\"20230001-24,张伟,男,20,计算机科学与技术,计科2301,2023-2024,85,78,90,2024-06-10\"></textarea>\n", fp);
+    fputs("<div class=\"form-actions\"><span id=\"batchAddInfo\" class=\"hint\"></span>"
+          "<button id=\"btnBatchAddCancel\" class=\"ghost\">取消</button>"
+          "<button id=\"btnBatchAddDo\" class=\"primary\">确认新增</button></div></div></div>\n", fp);
+
+    /* ---------- 批量删除弹窗 ---------- */
+    fputs("<div class=\"modal\" id=\"batchDelModal\" hidden><div class=\"modal-card\"><h2>批量删除学生</h2>\n", fp);
+    fputs("<p class=\"batch-note\">按条件筛选后一次性删除所有匹配记录，操作会影响所有访问者，请先确认范围。</p>\n", fp);
+    fputs("<div class=\"batch-cond\"><select id=\"bdField\">"
+          "<option value=\"school_year\">按学年</option><option value=\"classno\">按班级</option><option value=\"id\">按学号前缀</option></select>"
+          "<input id=\"bdValue\" placeholder=\"输入匹配值\"><button id=\"bdPreview\" class=\"ghost\">预览匹配</button></div>\n", fp);
+    fputs("<div id=\"bdInfo\" class=\"hint\"></div>\n", fp);
+    fputs("<div class=\"form-actions\"><button id=\"btnBatchDelCancel\" class=\"ghost\">取消</button>"
+          "<button id=\"btnBatchDelDo\" class=\"danger\">确认删除</button></div></div></div>\n", fp);
 
     /* ---------- C 把当前学生数据内嵌为 JSON（仅作离线兜底展示） ---------- */
     fputs("<script src=\"https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js\"></script>\n", fp);
@@ -316,6 +342,53 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs(" finally{writing--;}\n", fp);
     fputs("}\n", fp);
 
+    /* 批量新增：解析 textarea 的 CSV 行，去重后一次写入 */
+    fputs("function parseBatch(text){\n", fp);
+    fputs(" const lines=text.split(/\\r?\\n/).map(s=>s.trim()).filter(s=>s.length);let ok=[],bad=[],dup=0;\n", fp);
+    fputs(" lines.forEach((ln,i)=>{\n", fp);
+    fputs("  const f=ln.split(',');if(i===0&&f[0].trim()==='id')return;\n", fp);
+    fputs("  if(f.length<11){bad.push('第'+(i+1)+'行字段不足');return;}\n", fp);
+    fputs("  const id=f[0].trim(),name=f[1].trim(),sy=f[6].trim();\n", fp);
+    fputs("  if(!id||!name||!sy){bad.push('第'+(i+1)+'行学号/姓名/学年为空');return;}\n", fp);
+    fputs("  if(id.indexOf(',')>=0||rows.some(r=>r.id===id)){dup++;return;}\n", fp);
+    fputs("  const m=+f[7],c=+f[8],e2=+f[9];\n", fp);
+    fputs("  if(!(m>=0&&m<=100&&c>=0&&c<=100&&e2>=0&&e2<=100)){bad.push('第'+(i+1)+'行成绩越界');return;}\n", fp);
+    fputs("  const dt=/^\\d{4}-\\d{2}-\\d{2}$/.test(f[10].trim())?f[10].trim():todayISO();\n", fp);
+    fputs("  ok.push(calc({id:id,name:name,gender:f[2].trim()||'男',age:+f[3]||20,major:f[4].trim(),\n", fp);
+    fputs("   classno:f[5].trim(),school_year:sy,math:m,c_lang:c,english:e2,date:dt}));});\n", fp);
+    fputs(" return {ok:ok,bad:bad,dup:dup};}\n", fp);
+    fputs("function batchDelMatches(){\n", fp);
+    fputs(" const field=document.getElementById('bdField').value,val=document.getElementById('bdValue').value.trim();\n", fp);
+    fputs(" if(!val)return [];const prefix=(field==='id');\n", fp);
+    fputs(" return rows.filter(r=>{const v=String(r[field]||'');return prefix?v.indexOf(val)===0:v===val;});}\n", fp);
+    fputs("document.getElementById('btnBatchAdd').onclick=()=>{\n", fp);
+    fputs(" document.getElementById('batchText').value='';document.getElementById('batchAddInfo').textContent='';\n", fp);
+    fputs(" document.getElementById('batchAddModal').hidden=false;};\n", fp);
+    fputs("document.getElementById('batchText').addEventListener('input',e=>{\n", fp);
+    fputs(" const p=parseBatch(e.target.value);document.getElementById('batchAddInfo').textContent=\n", fp);
+    fputs("  '可新增 '+p.ok.length+' 条'+(p.dup?' · 重复 '+p.dup+' 条':'')+(p.bad.length?' · 错误 '+p.bad.length+' 条':'');});\n", fp);
+    fputs("document.getElementById('btnBatchAddCancel').onclick=()=>{document.getElementById('batchAddModal').hidden=true;};\n", fp);
+    fputs("document.getElementById('btnBatchAddDo').onclick=async()=>{\n", fp);
+    fputs(" const p=parseBatch(document.getElementById('batchText').value);\n", fp);
+    fputs(" if(!p.ok.length){alert('没有可新增的有效记录'+(p.bad.length?'：'+p.bad.slice(0,3).join('；'):''));return;}\n", fp);
+    fputs(" const msg='确认新增 '+p.ok.length+' 条记录？所有访问者都会看到。'+(p.bad.length?'\\n另有 '+p.bad.length+' 行格式错误将被忽略。':'');\n", fp);
+    fputs(" if(!confirm(msg))return;\n", fp);
+    fputs(" const ok=await withWrite(async()=>{for(const r of p.ok)await cloudUpsert(r);});\n", fp);
+    fputs(" if(ok){document.getElementById('batchAddModal').hidden=true;alert('成功新增 '+p.ok.length+' 条。');}};\n", fp);
+    fputs("document.getElementById('btnBatchDel').onclick=()=>{\n", fp);
+    fputs(" document.getElementById('bdValue').value='';document.getElementById('bdInfo').textContent='';\n", fp);
+    fputs(" document.getElementById('batchDelModal').hidden=false;};\n", fp);
+    fputs("document.getElementById('bdPreview').onclick=()=>{\n", fp);
+    fputs(" const list=batchDelMatches(),val=document.getElementById('bdValue').value.trim();\n", fp);
+    fputs(" if(!val){document.getElementById('bdInfo').textContent='请先输入匹配值';return;}\n", fp);
+    fputs(" document.getElementById('bdInfo').textContent='匹配 '+list.length+' 条'+(list.length?'：'+list.slice(0,5).map(r=>r.name+'('+r.id+')').join('、'):'');};\n", fp);
+    fputs("document.getElementById('btnBatchDelCancel').onclick=()=>{document.getElementById('batchDelModal').hidden=true;};\n", fp);
+    fputs("document.getElementById('btnBatchDelDo').onclick=async()=>{\n", fp);
+    fputs(" const list=batchDelMatches();if(!list.length){alert('没有匹配的记录，未做改动');return;}\n", fp);
+    fputs(" if(!confirm('将删除 '+list.length+' 条匹配记录，所有访问者都会看到改动。确认删除？'))return;\n", fp);
+    fputs(" const ok=await withWrite(async()=>{for(const r of list)await cloudDelete(r.id);});\n", fp);
+    fputs(" if(ok){document.getElementById('batchDelModal').hidden=true;alert('成功删除 '+list.length+' 条。');}};\n", fp);
+
     fputs("document.getElementById('q').addEventListener('input',e=>{query=e.target.value;onFilter();});\n", fp);
     fputs("document.getElementById('year').addEventListener('change',e=>{year=e.target.value;onFilter();});\n", fp);
     fputs("document.getElementById('band').addEventListener('change',e=>{band=e.target.value;onFilter();});\n", fp);
@@ -391,7 +464,8 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("applyPeriod('all');\n", fp);
     fputs("if(typeof WorkBuddyCloud==='undefined'){setSync('云端脚本加载失败：请检查网络后刷新',true);}\n", fp);
     fputs("else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);\n", fp);
-    fputs(" setInterval(()=>{if(document.getElementById('formModal').hidden&&document.getElementById('detailModal').hidden&&!writing)loadCloud(true);},5000);}\n", fp);
+    fputs(" setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal'].some(id=>!document.getElementById(id).hidden);"
+          "if(!busy&&!writing)loadCloud(true);},5000);}\n", fp);
     fputs("</script>\n</body>\n</html>\n", fp);
 
     return fclose(fp) == 0;

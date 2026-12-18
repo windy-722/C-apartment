@@ -65,6 +65,10 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 .form-grid label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
 .form-actions{display:flex;justify-content:flex-end;gap:10px}
 .detail-line{padding:7px 0;border-bottom:1px dashed var(--line)}
+.batch-note{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.7}
+.batch-note code{background:#eef2ff;color:#4338ca;padding:1px 5px;border-radius:5px}
+#batchText{width:100%;height:170px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:10px;line-height:1.5}
+.batch-cond{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}table{font-size:12px}.sync{margin-left:0}.bar-row{grid-template-columns:52px 1fr 82px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:48px 1fr 70px}.time-group{flex-wrap:wrap}.time-group input[type=date]{flex:1;min-width:125px}}
 </style>
@@ -86,12 +90,14 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 <div class="group"><span class="sortlab">排序</span><select id="sortKey"><option value="total">总分</option><option value="id">学号</option><option value="math">数学</option><option value="c_lang">C语言</option><option value="english">英语</option><option value="avg">均分</option><option value="school_year">学年</option><option value="date">日期</option><option value="name">姓名</option><option value="major">专业</option><option value="classno">班级</option><option value="gender">性别</option></select><select id="sortDir"><option value="desc">降序</option><option value="asc">升序</option></select></div>
 <div class="group time-group"><select id="period"><option value="all">全部时间</option><option value="month">本月</option><option value="m1">近1个月</option><option value="m3">近3个月</option><option value="custom">自定义</option></select><span id="dateRange" hidden style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="date" id="dateFrom"><span>至</span><input type="date" id="dateTo"></span></div>
 <button id="btnAdd" class="primary">+ 新增</button>
+<button id="btnBatchAdd" class="ghost">批量新增</button>
+<button id="btnBatchDel" class="danger">批量删除</button>
 <button id="btnExport" class="ghost">导出 CSV</button>
 <button id="btnRefresh" class="ghost">刷新云端</button>
 <span id="syncState" class="sync">连接云端…</span>
 </div>
 <div class="hint" id="cntHint"></div>
-<div class="hint">默认只显示前 12 条，展开后每页 20 条可翻页 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>
+<div class="hint">默认只显示前 12 条，展开后每页 20 条可翻页 · 支持批量新增与按条件批量删除 · 可用「排序」下拉按学号/各科/总分切换，也可点表头排序 · 学年 / 分数段 / 时间段可叠加 · 条形长度按人数等比绘制 · 每 5 秒自动同步</div>
 <div id="tableWrap" class="table-wrap"><table><thead><tr>
 <th data-key="id">学号</th><th data-key="name">姓名</th><th data-key="school_year">学年</th>
 <th data-key="major">专业</th><th data-key="classno">班级</th><th data-key="gender">性别</th>
@@ -117,6 +123,15 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 </div><div class="form-actions"><button id="btnCancel" class="ghost">取消</button><button id="btnSave" class="primary">保存</button></div></div></div>
 <div class="modal" id="detailModal" hidden><div class="modal-card"><h2>学生详情</h2>
 <div id="detailBody"></div><div class="form-actions"><button id="btnClose" class="ghost">关闭</button></div></div></div>
+<div class="modal" id="batchAddModal" hidden><div class="modal-card"><h2>批量新增学生</h2>
+<p class="batch-note">每行一名学生，字段用英文逗号分隔，顺序：<code>学号,姓名,性别,年龄,专业,班级,学年,数学,C语言,英语,日期</code>。学号重复的行会自动跳过，成绩需在 0-100。第一行若为表头会自动忽略。</p>
+<textarea id="batchText" placeholder="20230001-24,张伟,男,20,计算机科学与技术,计科2301,2023-2024,85,78,90,2024-06-10"></textarea>
+<div class="form-actions"><span id="batchAddInfo" class="hint"></span><button id="btnBatchAddCancel" class="ghost">取消</button><button id="btnBatchAddDo" class="primary">确认新增</button></div></div></div>
+<div class="modal" id="batchDelModal" hidden><div class="modal-card"><h2>批量删除学生</h2>
+<p class="batch-note">按条件筛选后一次性删除所有匹配记录，操作会影响所有访问者，请先确认范围。</p>
+<div class="batch-cond"><select id="bdField"><option value="school_year">按学年</option><option value="classno">按班级</option><option value="id">按学号前缀</option></select><input id="bdValue" placeholder="输入匹配值"><button id="bdPreview" class="ghost">预览匹配</button></div>
+<div id="bdInfo" class="hint"></div>
+<div class="form-actions"><button id="btnBatchDelCancel" class="ghost">取消</button><button id="btnBatchDelDo" class="danger">确认删除</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
 const INITIAL=[
@@ -405,6 +420,51 @@ async function withWrite(fn){
  catch(e){setSync('写入失败：'+shortErr(e),true);alert('保存失败：'+shortErr(e));return false;}
  finally{writing--;}
 }
+function parseBatch(text){
+ const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length);let ok=[],bad=[],dup=0;
+ lines.forEach((ln,i)=>{
+  const f=ln.split(',');if(i===0&&f[0].trim()==='id')return;
+  if(f.length<11){bad.push('第'+(i+1)+'行字段不足');return;}
+  const id=f[0].trim(),name=f[1].trim(),sy=f[6].trim();
+  if(!id||!name||!sy){bad.push('第'+(i+1)+'行学号/姓名/学年为空');return;}
+  if(id.indexOf(',')>=0||rows.some(r=>r.id===id)){dup++;return;}
+  const m=+f[7],c=+f[8],e2=+f[9];
+  if(!(m>=0&&m<=100&&c>=0&&c<=100&&e2>=0&&e2<=100)){bad.push('第'+(i+1)+'行成绩越界');return;}
+  const dt=/^\d{4}-\d{2}-\d{2}$/.test(f[10].trim())?f[10].trim():todayISO();
+  ok.push(calc({id:id,name:name,gender:f[2].trim()||'男',age:+f[3]||20,major:f[4].trim(),
+   classno:f[5].trim(),school_year:sy,math:m,c_lang:c,english:e2,date:dt}));});
+ return {ok:ok,bad:bad,dup:dup};}
+function batchDelMatches(){
+ const field=document.getElementById('bdField').value,val=document.getElementById('bdValue').value.trim();
+ if(!val)return [];const prefix=(field==='id');
+ return rows.filter(r=>{const v=String(r[field]||'');return prefix?v.indexOf(val)===0:v===val;});}
+document.getElementById('btnBatchAdd').onclick=()=>{
+ document.getElementById('batchText').value='';document.getElementById('batchAddInfo').textContent='';
+ document.getElementById('batchAddModal').hidden=false;};
+document.getElementById('batchText').addEventListener('input',e=>{
+ const p=parseBatch(e.target.value);document.getElementById('batchAddInfo').textContent=
+  '可新增 '+p.ok.length+' 条'+(p.dup?' · 重复 '+p.dup+' 条':'')+(p.bad.length?' · 错误 '+p.bad.length+' 条':'');});
+document.getElementById('btnBatchAddCancel').onclick=()=>{document.getElementById('batchAddModal').hidden=true;};
+document.getElementById('btnBatchAddDo').onclick=async()=>{
+ const p=parseBatch(document.getElementById('batchText').value);
+ if(!p.ok.length){alert('没有可新增的有效记录'+(p.bad.length?'：'+p.bad.slice(0,3).join('；'):''));return;}
+ const msg='确认新增 '+p.ok.length+' 条记录？所有访问者都会看到。'+(p.bad.length?'\n另有 '+p.bad.length+' 行格式错误将被忽略。':'');
+ if(!confirm(msg))return;
+ const ok=await withWrite(async()=>{for(const r of p.ok)await cloudUpsert(r);});
+ if(ok){document.getElementById('batchAddModal').hidden=true;alert('成功新增 '+p.ok.length+' 条。');}};
+document.getElementById('btnBatchDel').onclick=()=>{
+ document.getElementById('bdValue').value='';document.getElementById('bdInfo').textContent='';
+ document.getElementById('batchDelModal').hidden=false;};
+document.getElementById('bdPreview').onclick=()=>{
+ const list=batchDelMatches(),val=document.getElementById('bdValue').value.trim();
+ if(!val){document.getElementById('bdInfo').textContent='请先输入匹配值';return;}
+ document.getElementById('bdInfo').textContent='匹配 '+list.length+' 条'+(list.length?'：'+list.slice(0,5).map(r=>r.name+'('+r.id+')').join('、'):'');};
+document.getElementById('btnBatchDelCancel').onclick=()=>{document.getElementById('batchDelModal').hidden=true;};
+document.getElementById('btnBatchDelDo').onclick=async()=>{
+ const list=batchDelMatches();if(!list.length){alert('没有匹配的记录，未做改动');return;}
+ if(!confirm('将删除 '+list.length+' 条匹配记录，所有访问者都会看到改动。确认删除？'))return;
+ const ok=await withWrite(async()=>{for(const r of list)await cloudDelete(r.id);});
+ if(ok){document.getElementById('batchDelModal').hidden=true;alert('成功删除 '+list.length+' 条。');}};
 document.getElementById('q').addEventListener('input',e=>{query=e.target.value;onFilter();});
 document.getElementById('year').addEventListener('change',e=>{year=e.target.value;onFilter();});
 document.getElementById('band').addEventListener('change',e=>{band=e.target.value;onFilter();});
@@ -478,7 +538,7 @@ document.getElementById('btnExport').onclick=()=>{
 applyPeriod('all');
 if(typeof WorkBuddyCloud==='undefined'){setSync('云端脚本加载失败：请检查网络后刷新',true);}
 else{cloud=WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);loadCloud(false);
- setInterval(()=>{if(document.getElementById('formModal').hidden&&document.getElementById('detailModal').hidden&&!writing)loadCloud(true);},5000);}
+ setInterval(()=>{const busy=['formModal','detailModal','batchAddModal','batchDelModal'].some(id=>!document.getElementById(id).hidden);if(!busy&&!writing)loadCloud(true);},5000);}
 </script>
 </body>
 </html>

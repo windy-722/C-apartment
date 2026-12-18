@@ -17,6 +17,7 @@ static void print_menu(void)
     printf("  0 载入样例数据    1 录入学生    2 显示全部    3 按学号查询\n");
     printf("  4 删除学生        5 按总分排序  6 成绩统计    7 生成网页报告\n");
     printf("  8 保存到文件      9 退出\n");
+    printf(" 10 批量导入CSV    11 批量删除(按学年/班级/学号前缀)\n");
     printf("----------------------------------\n");
 }
 
@@ -39,7 +40,7 @@ int main(void)
 
     while (running) {
         print_menu();
-        choice = read_int("请选择 [0-9]: ", 0, 9);
+        choice = read_int("请选择 [0-11]: ", 0, 11);
         if (choice == -1) choice = 9;   /* 输入流结束：按退出处理 */
 
         switch (choice) {
@@ -104,6 +105,12 @@ int main(void)
                 printf("已保存 %d 条学生到 %s。\n", g_n, DATA_PATH);
             else
                 printf("保存失败，请检查 data 目录是否存在。\n");
+            break;
+        case 10:
+            batch_add_csv(g_stu, &g_n);
+            break;
+        case 11:
+            batch_del(g_stu, &g_n);
             break;
         case 9:
             if (save_all(DATA_PATH, g_stu, g_n))

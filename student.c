@@ -115,3 +115,76 @@ int delete_by_id(Student *a, int *n, const char *id)
     (*n)--;
     return 1;
 }
+
+/* 从 CSV 批量导入：按学号去重，只追加主数据里还没有的记录 */
+int batch_add_csv(Student *a, int *n)
+{
+    static Student tmp[MAX_STU];   /* 静态区，避免大数组占栈 */
+    char path[256];
+    int loaded = 0, added = 0, skipped = 0, i;
+
+    read_line("请输入要导入的 CSV 路径(回车=data/import.csv): ", path, (int)sizeof(path));
+    if (path[0] == '\0') snprintf(path, sizeof(path), "%s", "data/import.csv");
+
+    if (!load_all(path, tmp, &loaded) || loaded == 0) {
+        printf("导入失败：文件不存在或没有有效记录（%s）。\n", path);
+        return 0;
+    }
+
+    for (i = 0; i < loaded; i++) {
+        if (*n >= MAX_STU) {
+            printf("已达到系统上限 %d 条，其余 %d 条未导入。\n", MAX_STU, loaded - i);
+            break;
+        }
+        if (find_by_id(a, *n, tmp[i].id) >= 0) { skipped++; continue; }
+        a[(*n)++] = tmp[i];
+        added++;
+    }
+    printf("批量导入完成：新增 %d 条，学号重复跳过 %d 条，当前共 %d 条。\n",
+           added, skipped, *n);
+    return added;
+}
+
+/* 按条件批量删除：mode 1=按学年 2=按班级 3=按学号前缀 */
+int batch_del(Student *a, int *n)
+{
+    int mode, i, hit = 0, removed = 0, kept = 0;
+    char val[64], ans[8];
+    const char *tips;
+
+    printf("\n--- 批量删除 ---\n");
+    printf("删除条件：1 按学年  2 按班级  3 按学号前缀\n");
+    mode = read_int("请选择[1-3]: ", 1, 3);
+    if (mode == -1) return 0;
+
+    tips = (mode == 1) ? "输入学年(如 2025-2026): "
+         : (mode == 2) ? "输入班级: " : "输入学号前缀: ";
+    read_line(tips, val, (int)sizeof(val));
+    if (val[0] == '\0') { printf("条件为空，已取消。\n"); return 0; }
+
+    for (i = 0; i < *n; i++) {
+        const char *field = (mode == 1) ? a[i].school_year
+                          : (mode == 2) ? a[i].classno : a[i].id;
+        int match = (mode == 3) ? (strncmp(field, val, strlen(val)) == 0)
+                                : (strcmp(field, val) == 0);
+        if (match) hit++;
+    }
+    if (hit == 0) { printf("没有匹配的记录，未做改动。\n"); return 0; }
+
+    printf("将删除 %d 条匹配记录，确认？(y/N): ", hit);
+    read_line("", ans, (int)sizeof(ans));
+    if (!(ans[0] == 'y' || ans[0] == 'Y')) { printf("已取消删除。\n"); return 0; }
+
+    for (i = 0; i < *n; i++) {
+        const char *field = (mode == 1) ? a[i].school_year
+                          : (mode == 2) ? a[i].classno : a[i].id;
+        int match = (mode == 3) ? (strncmp(field, val, strlen(val)) == 0)
+                                : (strcmp(field, val) == 0);
+        if (match) { removed++; continue; }       /* 跳过=删除 */
+        if (kept != i) a[kept] = a[i];            /* 前移覆盖 */
+        kept++;
+    }
+    *n = kept;
+    printf("已批量删除 %d 条，当前共 %d 条。\n", removed, *n);
+    return removed;
+}

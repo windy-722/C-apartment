@@ -32,10 +32,12 @@ int   load_all(const char *path, Student *a, int *n);
 int   save_all(const char *path, const Student *a, int n);
 
 /* 业务 —— B: student.c */
-int   add_student  (Student *a, int *n);
-void  list_all     (const Student *a, int n);
-int   find_by_id   (const Student *a, int n, const char *id);
-int   delete_by_id (Student *a, int *n, const char *id);
+int   add_student     (Student *a, int *n);
+void  list_all        (const Student *a, int n);
+int   find_by_id      (const Student *a, int n, const char *id);
+int   delete_by_id    (Student *a, int *n, const char *id);
+int   batch_add_csv   (Student *a, int *n);   /* 从 CSV 批量导入，按学号去重追加 */
+int   batch_del       (Student *a, int *n);   /* 按学年/班级/学号前缀条件批量删除 */
 
 /* 查询统计 —— C: query.c */
 void  sort_by_total(const Student *in, int n, Student *out);
