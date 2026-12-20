@@ -50,3 +50,4 @@ float read_float(const char *tips, float lo, float hi)
         printf("输入无效，请输入 %.1f ~ %.1f 的数字：", lo, hi);
     }
 }
+

@@ -47,3 +47,4 @@ void  load_demo    (Student *a, int *n);
 /* 展示 —— D: report.c */
 int   gen_html     (const Student *a, int n, const char *outpath);
 #endif
+

@@ -656,3 +656,4 @@ int gen_html(const Student *a, int n, const char *outpath)
 
     return fclose(fp) == 0;
 }
+

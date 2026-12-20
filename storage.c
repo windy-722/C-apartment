@@ -105,3 +105,4 @@ int save_all(const char *path, const Student *a, int n)
     }
     return fclose(fp) == 0;
 }
+

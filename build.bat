@@ -8,3 +8,4 @@ if errorlevel 1 (
 )
 echo BUILD OK. Starting...
 sms.exe
+
