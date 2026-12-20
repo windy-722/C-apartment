@@ -115,4 +115,3 @@ void load_demo(Student *a, int *n)
     *n = k;
     printf("已载入 %d 条样例数据（60 人 × 3 学年，覆盖当前内存数据）。\n", k);
 }
-

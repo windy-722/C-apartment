@@ -188,4 +188,3 @@ int batch_del(Student *a, int *n)
     printf("已批量删除 %d 条，当前共 %d 条。\n", removed, *n);
     return removed;
 }
-
