@@ -12,6 +12,9 @@
 # VS Code 临时缓存（保留 tasks.json / launch.json）
 .vscode/*.log
 
+# 文档生成中间产物
+output/
+
 # 系统文件
 Thumbs.db
 .DS_Store
