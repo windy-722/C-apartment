@@ -223,6 +223,7 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("<button id=\"btnCols\" class=\"ghost\">列设置</button>\n", fp);
     fputs("<button id=\"btnExport\" class=\"ghost\">导出 CSV</button>\n", fp);
     fputs("<button id=\"btnRefresh\" class=\"ghost\">刷新云端</button>\n", fp);
+    fputs("<button id=\"btnResetFilter\" class=\"ghost\">清除筛选</button>\n", fp);
     fputs("<span id=\"syncState\" class=\"sync\">连接云端…</span>\n</div>\n", fp);
     fputs("<div class=\"hint\" id=\"cntHint\"></div>\n", fp);
     fputs("<div class=\"hint\">默认只显示前 12 条，展开后每页 20 条可翻页 · 「列设置」勾选要显示的列 · 支持批量新增与按条件批量删除 · 可用「排序」下拉或点表头切换排序 · 图表在「数据看板 / 趋势分析」标签，与明细分离 · 每 5 秒自动同步</div>\n", fp);
@@ -360,6 +361,16 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("  if(typeof a==='string')return sortDir*a.localeCompare(b,'zh');return sortDir*(a-b);});return out;}\n", fp);
     fputs("function pill(a){const c=a<60?'bad':a<70?'warn':'ok';return '<span class=badge '+c+'>'+(a<60?'待提高':a<70?'及格':'良好')+'</span>';}\n", fp);
     fputs("function onFilter(){page=1;render();}\n", fp);
+    fputs("function resetFilter(){query='';document.getElementById('q').value='';\n", fp);
+    fputs(" document.getElementById('year').value='all';year='all';\n", fp);
+    fputs(" document.getElementById('band').value='all';band='all';\n", fp);
+    fputs(" document.getElementById('sortKey').value='total';document.getElementById('sortDir').value='desc';\n", fp);
+    fputs(" sortKey='total';sortDir=-1;\n", fp);
+    fputs(" document.getElementById('period').value='all';dateFrom='';dateTo='';\n", fp);
+    fputs(" document.getElementById('dateRange').hidden=true;\n", fp);
+    fputs(" document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';\n", fp);
+    fputs(" expanded=false;page=1;document.getElementById('tableWrap').classList.remove('expanded');\n", fp);
+    fputs(" document.getElementById('btnToggle').textContent='展开全部 ↓';render();}\n", fp);
     fputs("function toggleRows(v){expanded=typeof v==='boolean'?v:!expanded;if(expanded)page=1;\n", fp);
     fputs(" document.getElementById('tableWrap').classList.toggle('expanded',expanded);\n", fp);
     fputs(" document.getElementById('btnToggle').textContent=expanded?'收起列表 ↑':'展开全部 ↓';render();}\n", fp);
@@ -545,6 +556,7 @@ int gen_html(const Student *a, int n, const char *outpath)
     fputs("document.getElementById('dateFrom').addEventListener('change',e=>{dateFrom=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});\n", fp);
     fputs("document.getElementById('dateTo').addEventListener('change',e=>{dateTo=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});\n", fp);
     fputs("document.getElementById('btnRefresh').onclick=()=>loadCloud(false);\n", fp);
+    fputs("document.getElementById('btnResetFilter').onclick=resetFilter;\n", fp);
     fputs("document.getElementById('btnToggle').onclick=()=>toggleRows();\n", fp);
     fputs("document.getElementById('tableTitle').onclick=()=>toggleRows();\n", fp);
     fputs("document.getElementById('btnMore').onclick=()=>toggleRows();\n", fp);

@@ -147,6 +147,7 @@ td{border-bottom:1px solid #eef2f7}.empty{text-align:center;color:#94a3b8;paddin
 <button id="btnCols" class="ghost">列设置</button>
 <button id="btnExport" class="ghost">导出 CSV</button>
 <button id="btnRefresh" class="ghost">刷新云端</button>
+<button id="btnResetFilter" class="ghost">清除筛选</button>
 <span id="syncState" class="sync">连接云端…</span>
 </div>
 <div class="hint" id="cntHint"></div>
@@ -388,7 +389,7 @@ const INITIAL=[
 ];
 const PUBLIC_CONFIG={endpoint:"https://student-grade-manager-57470.app.workbuddy.host",oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",publishableKey:"wbpk_zG898SYuMCbJYUp9qS28f9_3JCo26vBCEPvAN1T4MIrF3i8F4bf5dtk"};
 const TABLE='student_scores';
-const BUILD_ID="Dec 18 2026 16:07:38";
+const BUILD_ID="Dec 20 2026 16:47:17";
 let cloud=null,cloudReady=false,writing=0;
 let rows=INITIAL.map(r=>({...r}));
 let sortKey='total',sortDir=-1,query='',year='all',band='all',editingId=null,dateFrom='',dateTo='';
@@ -422,6 +423,16 @@ function filtered(){const q=query.trim().toLowerCase();
   if(typeof a==='string')return sortDir*a.localeCompare(b,'zh');return sortDir*(a-b);});return out;}
 function pill(a){const c=a<60?'bad':a<70?'warn':'ok';return '<span class=badge '+c+'>'+(a<60?'待提高':a<70?'及格':'良好')+'</span>';}
 function onFilter(){page=1;render();}
+function resetFilter(){query='';document.getElementById('q').value='';
+ document.getElementById('year').value='all';year='all';
+ document.getElementById('band').value='all';band='all';
+ document.getElementById('sortKey').value='total';document.getElementById('sortDir').value='desc';
+ sortKey='total';sortDir=-1;
+ document.getElementById('period').value='all';dateFrom='';dateTo='';
+ document.getElementById('dateRange').hidden=true;
+ document.getElementById('dateFrom').value='';document.getElementById('dateTo').value='';
+ expanded=false;page=1;document.getElementById('tableWrap').classList.remove('expanded');
+ document.getElementById('btnToggle').textContent='展开全部 ↓';render();}
 function toggleRows(v){expanded=typeof v==='boolean'?v:!expanded;if(expanded)page=1;
  document.getElementById('tableWrap').classList.toggle('expanded',expanded);
  document.getElementById('btnToggle').textContent=expanded?'收起列表 ↑':'展开全部 ↓';render();}
@@ -599,6 +610,7 @@ document.getElementById('period').addEventListener('change',e=>{applyPeriod(e.ta
 document.getElementById('dateFrom').addEventListener('change',e=>{dateFrom=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});
 document.getElementById('dateTo').addEventListener('change',e=>{dateTo=e.target.value;document.getElementById('period').value='custom';document.getElementById('dateRange').hidden=false;onFilter();});
 document.getElementById('btnRefresh').onclick=()=>loadCloud(false);
+document.getElementById('btnResetFilter').onclick=resetFilter;
 document.getElementById('btnToggle').onclick=()=>toggleRows();
 document.getElementById('tableTitle').onclick=()=>toggleRows();
 document.getElementById('btnMore').onclick=()=>toggleRows();
